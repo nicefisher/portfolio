@@ -1,4 +1,4 @@
-# Fisher Portfolio
+# Andrew Sampson Portfolio
 
 A Linux-inspired portfolio for human–computer interaction and design.
 

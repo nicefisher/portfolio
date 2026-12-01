@@ -31,7 +31,7 @@ function navigation() {
     <div class="wrap header-inner">
       <a class="wordmark" href="${root}" aria-label="${escapeHtml(profile.name)} portfolio home">
         <span class="logo-mark" aria-hidden="true">&gt;_</span>
-        <span>${escapeHtml(profile.name.toLowerCase())}<span class="wordmark-muted">.portfolio</span></span>
+        <span>${escapeHtml(profile.name)}</span>
       </a>
       <nav aria-label="Main navigation">${links.map(([id, url, label]) =>
         `<a href="${root + url}"${page === id ? ' aria-current="page"' : ''}${page === 'project' && id === 'home' ? ' class="parent-link"' : ''}>${label}</a>`,
@@ -48,17 +48,18 @@ function footer() {
 }
 
 function terminal() {
+  const promptUser = `${escapeHtml(profile.terminalUser)}@portfolio`;
   return `<div class="terminal" aria-label="Terminal introduction">
     <div class="terminal-bar">
       <span class="window-controls" aria-hidden="true"><i></i><i></i><i></i></span>
-      <span>${escapeHtml(profile.name.toLowerCase())}@portfolio: ~</span>
+      <span>${promptUser}: ~</span>
     </div>
     <div class="terminal-content">
-      <div><span class="shell-user">${escapeHtml(profile.name.toLowerCase())}@portfolio</span><span class="shell-path">:~$</span> whoami</div>
+      <div><span class="shell-user">${promptUser}</span><span class="shell-path">:~$</span> whoami</div>
       <p>HCI &amp; design student</p>
-      <div><span class="shell-user">${escapeHtml(profile.name.toLowerCase())}@portfolio</span><span class="shell-path">:~$</span> ls interests/</div>
+      <div><span class="shell-user">${promptUser}</span><span class="shell-path">:~$</span> ls interests/</div>
       <p class="terminal-interests"><span>ux_research</span><span>interaction_design</span><span>linux</span></p>
-      <div><span class="shell-user">${escapeHtml(profile.name.toLowerCase())}@portfolio</span><span class="shell-path">:~$</span> <span class="terminal-cursor" aria-hidden="true"></span></div>
+      <div><span class="shell-user">${promptUser}</span><span class="shell-path">:~$</span> <span class="terminal-cursor" aria-hidden="true"></span></div>
     </div>
   </div>`;
 }

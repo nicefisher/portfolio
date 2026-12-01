@@ -1,6 +1,7 @@
 // Edit this profile and add or replace entries in projects to update the site.
 export const profile = {
-  name: 'Fisher',
+  name: 'Andrew Sampson',
+  terminalUser: 'andrew',
   role: 'HCI & DESIGN STUDENT',
   introduction: 'I’m a human–computer interaction and design student exploring how thoughtful research and good design make technology easier to use.',
   about: [
