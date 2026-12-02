@@ -2,7 +2,7 @@
 export const profile = {
   name: 'Andrew Sampson',
   terminalUser: 'andrew',
-  role: 'HCI & DESIGN STUDENT',
+  role: 'HCI/D & INFORMATICS STUDENT',
   introduction: 'I’m a human–computer interaction and design student exploring how thoughtful research and good design make technology easier to use.',
   about: [
     'I’m a human–computer interaction and design student interested in the decisions that make everyday technology feel approachable. I enjoy asking questions, listening to people, and turning what I learn into prototypes I can put back in their hands.',
@@ -57,5 +57,16 @@ export const projects = [
     sample: true,
     context: 'Exploring the Petspot cleaner robot experience.',
     approach: 'A design project focused on the Petspot cleaner robot.',
+  },
+  {
+    id: 'community-exchange',
+    title: 'Community Exchange',
+    category: 'Interaction Design',
+    description: 'A project exploring ways to help people exchange resources within their community.',
+    tags: ['Community', 'Service Design'],
+    cover: 'generic',
+    sample: true,
+    context: 'Exploring how people in a community can discover and exchange resources.',
+    approach: 'A design project focused on making local exchanges easier to find and coordinate.',
   },
 ];
