@@ -119,14 +119,10 @@ function home() {
   return `<section class="hero">
     <div class="wrap hero-inner">
       <div class="hero-copy">
-        <h1>Designing for<br> humans<span class="accent">.</span></h1>
-        <p class="intro">${escapeHtml(profile.introduction)}</p>
-        <div class="hero-actions">
-          <a class="button primary" href="#work">Explore projects ${icon('arrow')}</a>
-          <a class="button secondary" href="${root}about/">About me</a>
-        </div>
+        <h1 class="hero-name" aria-label="Andrew Sampson" tabindex="0"><span>ANDREW</span><span>SAMPSON</span></h1>
       </div>
       ${terminal()}
+      <a class="explore-link" href="#work"><span class="explore-label">Explore projects</span><span class="explore-arrow" aria-hidden="true">↓</span></a>
     </div>
   </section>
   <section id="work" class="work-section wrap" aria-labelledby="work-title">
@@ -195,6 +191,38 @@ document.querySelector('#app').innerHTML = `
   <div id="top">${navigation()}</div>
   <main id="main" tabindex="-1">${pages[page]()}</main>
   ${footer()}`;
+
+const heroName = document.querySelector('.hero-name');
+if (heroName) {
+  const nameLines = [...heroName.querySelectorAll('span')];
+  const originalLines = nameLines.map((line) => line.textContent);
+  const matrixChars = '!@#$%^&*()_+-=[]{};:,.<>/?~';
+  let matrixTimer;
+  let matrixTimeout;
+  const startMatrix = () => {
+    if (matrixTimer || matrixTimeout) return;
+    matrixTimer = window.setInterval(() => {
+      nameLines.forEach((line, lineIndex) => {
+        const letters = [...originalLines[lineIndex]];
+        const index = Math.floor(Math.random() * letters.length);
+        letters[index] = matrixChars[Math.floor(Math.random() * matrixChars.length)];
+        line.textContent = letters.join('');
+      });
+    }, 85);
+    matrixTimeout = window.setTimeout(stopMatrix, 1000);
+  };
+  const stopMatrix = () => {
+    window.clearInterval(matrixTimer);
+    matrixTimer = undefined;
+    window.clearTimeout(matrixTimeout);
+    matrixTimeout = undefined;
+    nameLines.forEach((line, index) => { line.textContent = originalLines[index]; });
+  };
+  heroName.addEventListener('pointerenter', startMatrix);
+  heroName.addEventListener('pointerleave', stopMatrix);
+  heroName.addEventListener('focus', startMatrix);
+  heroName.addEventListener('blur', stopMatrix);
+}
 
 const terminalWindow = document.querySelector('.terminal');
 if (terminalWindow) {

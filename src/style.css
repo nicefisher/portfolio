@@ -55,13 +55,22 @@ nav a[aria-current]::after, nav .parent-link::after { content: ""; position: abs
     radial-gradient(circle, #c8b6bc 1px, transparent 1.2px) 0 0 / 17px 17px,
     #faf8f5;
 }
-.hero-inner { display: grid; grid-template-columns: 1.1fr 1fr; align-items: center; gap: clamp(30px, 5.5vw, 86px); padding-block: 48px 49px; }
+.hero-inner { display: grid; grid-template-columns: 1.1fr 1fr; align-items: center; gap: 28px clamp(30px, 5.5vw, 86px); padding-block: 48px 39px; }
 .eyebrow { font: 500 12px/1.4 var(--mono); letter-spacing: .055em; }
 .student-label { display: inline-flex; align-items: center; gap: 8px; color: #943b30; background: #f6e8e0; padding: 7px 10px; border-radius: 5px; }
 .student-label > span { width: 7px; height: 7px; border-radius: 50%; background: var(--bright); }
 h1, h2, h3 { font-family: var(--heading); }
-.hero h1 { font-size: clamp(56px, 6.1vw, 88px); font-weight: 700; line-height: .96; letter-spacing: -.078em; margin: 20px 0 21px; }
+.hero h1 { font-size: clamp(60px, 7.2vw, 104px); font-weight: 700; line-height: 1.12; letter-spacing: -.078em; margin: 20px 0; }
+.hero-name { cursor: default; }
+.hero-name span { display: block; transition: color .2s, text-shadow .2s; }
+.hero-name:hover span, .hero-name:focus-visible span { color: #4a7158; text-shadow: 0 0 5px #45a56a22; }
 .accent { color: var(--bright); }
+.explore-link { grid-column: 1 / -1; justify-self: center; display: inline-flex; flex-direction: column; align-items: center; gap: 9px; color: var(--accent); font-size: 20px; font-weight: 650; }
+.explore-arrow { display: grid; place-items: center; width: 42px; height: 42px; border: 1px solid #d9c7c2; border-radius: 50%; font-size: 27px; opacity: 0; visibility: hidden; transform: translateY(-8px); transition: opacity .35s, transform .45s ease, visibility .35s, background .2s; }
+.explore-link:hover .explore-arrow, .explore-link:focus-visible .explore-arrow { opacity: 1; visibility: visible; transform: translateY(0); animation: arrow-drop .9s cubic-bezier(.45, 0, .55, 1) infinite alternate; }
+.explore-link:hover .explore-arrow { background: #f4e8e4; }
+@keyframes arrow-drop { from { transform: translateY(0); } to { transform: translateY(7px); } }
+@media (prefers-reduced-motion: reduce) { .explore-arrow, .explore-link:hover .explore-arrow, .explore-link:focus-visible .explore-arrow { animation: none; transition-duration: .01ms; } }
 .intro { max-width: 465px; color: #554d56; font-size: 16px; line-height: 1.68; }
 .hero-actions { display: flex; flex-wrap: wrap; gap: 11px; margin-top: 25px; }
 .button { display: inline-flex; min-height: 44px; justify-content: center; align-items: center; gap: 10px; padding: 9px 16px; border: 1px solid transparent; border-radius: 7px; font-size: 14px; font-weight: 650; transition: background .18s, border-color .18s; }
