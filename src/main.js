@@ -48,18 +48,21 @@ function footer() {
 }
 
 function terminal() {
-  const promptUser = `${escapeHtml(profile.terminalUser)}@portfolio`;
+  const promptUser = `${escapeHtml(profile.terminalUser)}@localhost`;
   return `<div class="terminal" aria-label="Terminal introduction">
     <div class="terminal-bar">
       <span class="window-controls" aria-hidden="true"><i></i><i></i><i></i></span>
       <span>${promptUser}: ~</span>
     </div>
     <div class="terminal-content">
-      <div><span class="shell-user">${promptUser}</span><span class="shell-path">:~$</span> whoami</div>
+      <div><span class="shell-user">${promptUser}</span><span class="shell-path">:~$</span><span class="terminal-command">whoami</span></div>
       <p>HCI &amp; design student</p>
-      <div><span class="shell-user">${promptUser}</span><span class="shell-path">:~$</span> ls interests/</div>
+      <div><span class="shell-user">${promptUser}</span><span class="shell-path">:~$</span><span class="terminal-command">ls interests/</span></div>
       <p class="terminal-interests"><span>ux_research</span><span>interaction_design</span><span>linux</span></p>
-      <div><span class="shell-user">${promptUser}</span><span class="shell-path">:~$</span> <span class="terminal-cursor" aria-hidden="true"></span></div>
+      <form class="terminal-input-line" autocomplete="off">
+        <span class="shell-user">${promptUser}</span><span class="shell-path">:~$</span>
+        <input class="terminal-input" type="text" aria-label="Terminal input" spellcheck="false" autocomplete="off">
+      </form>
     </div>
   </div>`;
 }
@@ -116,7 +119,6 @@ function home() {
   return `<section class="hero">
     <div class="wrap hero-inner">
       <div class="hero-copy">
-        <p class="eyebrow student-label"><span></span>${escapeHtml(profile.role)}</p>
         <h1>Designing for<br> humans<span class="accent">.</span></h1>
         <p class="intro">${escapeHtml(profile.introduction)}</p>
         <div class="hero-actions">
@@ -175,7 +177,7 @@ function projectPage() {
   const id = new URLSearchParams(window.location.search).get('id');
   const project = projects.find((entry) => entry.id === id);
   if (!project) return innerPage('projects', 'Project unavailable', '<p class="inner-lead">Choose a project from the work page.</p>');
-  document.title = `${project.title} — ${profile.name}`;
+  document.title = profile.name;
   return innerPage(`projects / ${escapeHtml(project.id)}`, escapeHtml(project.title), `
     <p class="inner-lead">${escapeHtml(project.description)}</p>
     <ul class="tags case-tags">${[project.category, ...project.tags].map((tag) => `<li>${escapeHtml(tag)}</li>`).join('')}</ul>
@@ -193,6 +195,38 @@ document.querySelector('#app').innerHTML = `
   <div id="top">${navigation()}</div>
   <main id="main" tabindex="-1">${pages[page]()}</main>
   ${footer()}`;
+
+const terminalWindow = document.querySelector('.terminal');
+if (terminalWindow) {
+  const terminalContent = terminalWindow.querySelector('.terminal-content');
+  const terminalForm = terminalWindow.querySelector('.terminal-input-line');
+  const terminalInput = terminalForm.querySelector('.terminal-input');
+
+  terminalWindow.addEventListener('click', () => terminalInput.focus());
+  terminalForm.addEventListener('submit', (event) => {
+    event.preventDefault();
+    if (!terminalContent.classList.contains('terminal-scroll-enabled')) {
+      terminalContent.style.height = `${terminalContent.getBoundingClientRect().height}px`;
+    }
+    const submittedLine = document.createElement('div');
+    submittedLine.className = 'terminal-history-line';
+    const user = document.createElement('span');
+    user.className = 'shell-user';
+    user.textContent = terminalForm.querySelector('.shell-user').textContent;
+    const path = document.createElement('span');
+    path.className = 'shell-path';
+    path.textContent = terminalForm.querySelector('.shell-path').textContent;
+    const command = document.createElement('span');
+    command.className = 'terminal-command';
+    command.textContent = terminalInput.value;
+    submittedLine.append(user, path, command);
+    terminalContent.insertBefore(submittedLine, terminalForm);
+    terminalContent.classList.add('terminal-scroll-enabled');
+    terminalInput.value = '';
+    terminalInput.focus();
+    terminalContent.scrollTop = terminalContent.scrollHeight;
+  });
+}
 
 if (page === 'home') {
   const filters = document.querySelector('.filters');
