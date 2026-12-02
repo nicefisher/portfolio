@@ -202,9 +202,11 @@ if (terminalWindow) {
   const terminalForm = terminalWindow.querySelector('.terminal-input-line');
   const terminalInput = terminalForm.querySelector('.terminal-input');
 
-  terminalWindow.addEventListener('click', () => terminalInput.focus());
+  terminalWindow.addEventListener('click', () => terminalInput.focus({ preventScroll: true }));
   terminalForm.addEventListener('submit', (event) => {
     event.preventDefault();
+    const wasAtBottom = terminalContent.scrollHeight - terminalContent.scrollTop <= terminalContent.clientHeight + 1;
+    const previousScrollTop = terminalContent.scrollTop;
     if (!terminalContent.classList.contains('terminal-scroll-enabled')) {
       terminalContent.style.height = `${terminalContent.getBoundingClientRect().height}px`;
     }
@@ -223,8 +225,9 @@ if (terminalWindow) {
     terminalContent.insertBefore(submittedLine, terminalForm);
     terminalContent.classList.add('terminal-scroll-enabled');
     terminalInput.value = '';
-    terminalInput.focus();
-    terminalContent.scrollTop = terminalContent.scrollHeight;
+    if (wasAtBottom) {
+      terminalContent.scrollTop = previousScrollTop + submittedLine.getBoundingClientRect().height;
+    }
   });
 }
 
