@@ -179,20 +179,20 @@ function projectPage() {
   const project = projects.find((entry) => entry.id === id);
   if (!project) return innerPage('projects', 'Project unavailable', '<p class="inner-lead">Choose a project from the work page.</p>');
   document.title = profile.name;
+  const isPetSpot = project.id === 'petspot-cleaner-robot';
   const caseSections = [
-    ['introduction', 'Introduction', project.context],
-    ['research', 'Research', project.research ?? 'Describe the research goals, methods, and relevant background for this project.'],
+    ['introduction', isPetSpot ? 'Introduction and research' : 'Introduction', project.context],
+    ...(!isPetSpot ? [['research', 'Research', project.research ?? 'Describe the research goals, methods, and relevant background for this project.']] : []),
     ['interviews', 'Interviews', project.interviews ?? 'Summarize who you spoke with, what you asked, and recurring themes from the conversations.'],
     ['insight', 'Insight', project.insight ?? 'State the key finding that shaped the direction of the project.'],
     ['opportunity', 'Opportunity', project.opportunity ?? 'Explain the user need or design opportunity you chose to address.'],
-    ['prototyping', 'Prototyping and concepts', project.prototyping ?? 'Show the concepts you explored and how prototypes helped you develop them.'],
+    ['prototyping', 'Concepts and prototyping', project.prototyping ?? 'Show the concepts you explored and how prototypes helped you develop them.'],
     ['user-tests', 'User tests', project.userTests ?? 'Describe how people tried the design, what you learned, and what changed as a result.'],
     ['final-design', 'Final design', project.approach],
   ];
   const hasPageImage = Boolean(project.pageImage);
   const projectIntro = `
-    <p class="inner-lead">${escapeHtml(project.description)}</p>
-    <ul class="tags case-tags">${[project.category, ...project.tags].map((tag) => `<li>${escapeHtml(tag)}</li>`).join('')}</ul>`;
+    <p class="inner-lead">${escapeHtml(project.description)}</p>`;
   const hero = hasPageImage
     ? `<div class="project-hero">
         <div class="project-hero-copy"><h1>${escapeHtml(project.title)}<span class="accent">.</span></h1>${projectIntro}</div>
@@ -227,17 +227,281 @@ function projectPage() {
         </tbody>
       </table>
     </div>` : '';
+  const conceptIterations = project.conceptIterations?.map(({ title, entries }) => `
+    <section class="concept-phase" aria-label="${escapeHtml(title)}">
+      <h3>${escapeHtml(title)}</h3>
+      <div class="concept-grid">${entries.map((entry) => `
+        <article class="concept-card">
+          <div class="concept-carousel" role="group" aria-label="${escapeHtml(entry.title)} sketches" data-concept-carousel>
+            <div class="concept-carousel-slides">${entry.images.map((image, imageIndex) => `
+              <figure${imageIndex ? ' hidden' : ''}><img src="${root + escapeHtml(image)}" alt="${escapeHtml(`${entry.title} concept sketch ${imageIndex + 1}`)}" loading="lazy"></figure>`).join('')}
+            </div>
+            ${entry.images.length > 1 ? `<div class="concept-carousel-controls"><button type="button" data-carousel-prev aria-label="Previous ${escapeHtml(entry.title)} sketch"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M10 6 4 12l6 6M4 12h16"/></svg></button><span aria-live="polite" aria-atomic="true" data-carousel-count>1 / ${entry.images.length}</span><button type="button" data-carousel-next aria-label="Next ${escapeHtml(entry.title)} sketch"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m14 6 6 6-6 6M20 12H4"/></svg></button></div>` : ''}
+          </div>
+          <div class="concept-copy"><h4>${escapeHtml(entry.title)}</h4>
+            <p>${escapeHtml(entry.description)}</p>
+            <h5>Research connection</h5><p>${escapeHtml(entry.research)}</p>
+            <h5>Overall analysis</h5><p>${escapeHtml(entry.analysis)}</p>
+          </div>
+        </article>`).join('')}</div>
+    </section>`).join('') || '';
+  const higherFidelityPrototype = project.higherFidelityPrototype ? `
+    <section class="concept-phase higher-fidelity-prototype" aria-label="Higher-fidelity prototype">
+      <h3>Higher-fidelity prototype</h3>
+      <p class="higher-fidelity-intro">${escapeHtml(project.higherFidelityPrototype.introduction)}</p>
+      <article class="concept-card higher-fidelity-card">
+        <div class="concept-carousel" role="group" aria-label="${escapeHtml(project.higherFidelityPrototype.title)} screenshots" data-concept-carousel>
+          <div class="concept-carousel-slides">${project.higherFidelityPrototype.images.map((image, imageIndex) => `
+            <figure${imageIndex ? ' hidden' : ''}><img src="${root + escapeHtml(image)}" alt="${escapeHtml(`${project.higherFidelityPrototype.title} screenshot ${imageIndex + 1}`)}" loading="lazy"></figure>`).join('')}
+          </div>
+          ${project.higherFidelityPrototype.images.length > 1 ? `<div class="concept-carousel-controls"><button type="button" data-carousel-prev aria-label="Previous app screenshot"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M10 6 4 12l6 6M4 12h16"/></svg></button><span aria-live="polite" aria-atomic="true" data-carousel-count>1 / ${project.higherFidelityPrototype.images.length}</span><button type="button" data-carousel-next aria-label="Next app screenshot"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m14 6 6 6-6 6M20 12H4"/></svg></button></div>` : ''}
+        </div>
+        <div class="concept-copy"><h4>${escapeHtml(project.higherFidelityPrototype.title)}</h4><h5>Description</h5><p>${escapeHtml(project.higherFidelityPrototype.description)}</p></div>
+      </article>
+    </section>` : '';
+  const renderUserTestTable = (table) => table ? `
+    <div class="research-table-wrap user-test-table-wrap">
+      <table class="research-table user-test-table">
+        <caption>${escapeHtml(table.caption)}</caption>
+        <thead><tr>${table.headers.map((header) => `<th scope="col">${escapeHtml(header)}</th>`).join('')}</tr></thead>
+        <tbody>${table.rows.map((row) => `<tr>${row.map((cell) => `<td>${escapeHtml(cell).replace(/\n/g, '<br>')}</td>`).join('')}</tr>`).join('')}</tbody>
+      </table>${table.note ? `<p class="user-test-table-note">${escapeHtml(table.note)}</p>` : ''}
+    </div>` : '';
+  const renderTestCharts = (title, description, barTitle, barData, pieTitle, pieData) => {
+    const total = pieData.reduce((sum, item) => sum + item.value, 0);
+    let offset = 0;
+    const colors = ['#0f766e', '#ff7868', '#9ec8bb', '#d7e8df'];
+    const segments = pieData.map((item, index) => {
+      const dash = total ? `${(item.value / total) * 100} ${100 - (item.value / total) * 100}` : '0 100';
+      const circle = `<circle cx="21" cy="21" r="15.9155" fill="none" stroke="${colors[index % colors.length]}" stroke-width="7" stroke-dasharray="${dash}" stroke-dashoffset="-${offset}"/>`;
+      offset += total ? (item.value / total) * 100 : 0;
+      return circle;
+    }).join('');
+    const max = Math.max(...barData.flatMap((item) => item.values ? item.values.map((seriesItem) => seriesItem.value) : [item.value]), 1);
+    const groupedBars = barData.some((item) => item.values);
+    const groupedChart = (() => {
+      const width = 640, height = 300, left = 34, right = 12, top = 38, bottom = 62;
+      const plotWidth = width - left - right, plotHeight = height - top - bottom;
+      const groupWidth = plotWidth / barData.length, barWidth = 12, barGap = 3;
+      const seriesLabels = barData[0]?.values?.map((seriesItem) => seriesItem.label) ?? [];
+      const legend = seriesLabels.map((label, index) => `<g transform="translate(${left + index * 92},16)"><rect width="9" height="9" rx="2" fill="${colors[index % colors.length]}"/><text x="14" y="8" class="test-svg-legend">${escapeHtml(label)}</text></g>`).join('');
+      const grid = [0, 25, 50, 75, 100].map((tick) => {
+        const y = top + plotHeight - (tick / 100) * plotHeight;
+        return `<g><line x1="${left}" y1="${y}" x2="${width - right}" y2="${y}" class="test-svg-gridline"/><text x="${left - 7}" y="${y + 3}" text-anchor="end" class="test-svg-tick">${tick}</text></g>`;
+      }).join('');
+      const groups = barData.map((task, taskIndex) => {
+        const center = left + (taskIndex + .5) * groupWidth;
+        const values = task.values ?? [];
+        const bars = values.map((item, userIndex) => {
+          const x = center - (values.length * (barWidth + barGap) - barGap) / 2 + userIndex * (barWidth + barGap);
+          const barHeight = Math.max(2, (item.value / 100) * plotHeight);
+          const y = top + plotHeight - barHeight;
+          return `<g><rect x="${x}" y="${y}" width="${barWidth}" height="${barHeight}" rx="2" fill="${colors[userIndex % colors.length]}"/><text x="${x + barWidth / 2}" y="${y - 4}" text-anchor="middle" class="test-svg-value">${item.value}</text></g>`;
+        }).join('');
+        const label = escapeHtml(task.label).replace(' ', `<tspan x="${center}" dy="9">`);
+        return `<g>${bars}<text x="${center}" y="${top + plotHeight + 15}" text-anchor="middle" class="test-svg-task"><tspan x="${center}">${label}</tspan></text></g>`;
+      }).join('');
+      const aria = barData.map((task) => `${task.label}: ${task.values.map((item) => `${item.label} ${item.value} seconds`).join(', ')}`).join('; ');
+      return `<svg class="test-grouped-chart" viewBox="0 0 ${width} ${height}" role="img" aria-label="${escapeHtml(aria)}">${legend}${grid}${groups}</svg>`;
+    })();
+    const barRows = barData.map((item) => `<div class="test-bar-row" role="listitem"><span class="test-bar-label">${escapeHtml(item.label)}</span><span class="test-bar-track"><span class="test-bar-fill" style="width:${Math.max(2, (item.value / max) * 100)}%"></span></span><strong>${escapeHtml(item.display)}</strong></div>`).join('');
+    return `<section class="test-chart-section" aria-label="${escapeHtml(title)} charts">
+      <h4>${escapeHtml(title)}</h4><p>${escapeHtml(description)}</p>
+      <div class="test-chart-grid">
+        <figure class="test-chart-card"><figcaption>${escapeHtml(barTitle)}</figcaption>
+          ${groupedBars ? groupedChart : `<div class="test-bar-list" role="list">${barRows}</div>`}
+        </figure>
+        <figure class="test-chart-card"><figcaption>${escapeHtml(pieTitle)}</figcaption>
+          <div class="test-pie-layout"><svg class="test-pie" viewBox="0 0 42 42" role="img" aria-label="${escapeHtml(pieData.map((item) => `${item.label}: ${item.value}`).join(', '))}"><circle cx="21" cy="21" r="15.9155" fill="none" stroke="#eaf4ee" stroke-width="7"/>${segments}<text x="21" y="22.5" text-anchor="middle">${total}</text></svg>
+            <ul class="test-pie-legend">${pieData.map((item, index) => `<li><span style="--legend-color:${colors[index % colors.length]}"></span>${escapeHtml(item.label)} <strong>${item.value}</strong></li>`).join('')}</ul></div>
+        </figure>
+      </div>
+    </section>`;
+  };
+  const prototypeTestingTable = {
+    caption: 'Prototype testing · Key findings',
+    headers: ['Area', 'What we learned'],
+    rows: [
+      ['Robot assembly · Users 3–4', 'Users recognized the cleaner and assembled it in an average of 48 seconds. One attached the scoop backwards and needed help.'],
+      ['App controls · Users 1–4', 'Remote cleaning and everyday tasks were generally easy. Module controls were hard to find, and schedule editing failed.'],
+      ['Guidance and care', 'Users valued notifications and order confirmations, but wanted larger care guides and clearer module and robot labels. They also cautioned that automation should not replace attentive pet care.'],
+    ],
+  };
+  const appTestingTable = {
+    caption: 'App testing · Task results',
+    headers: ['Task area', 'Result'],
+    rows: [
+      ['Everyday tasks · Users 1–4', 'App testers completed 24 of 28 task attempts. They generally found room cleaning, notifications, refills, care guidance, and water levels.'],
+      ['Scheduling · Users 1–4', 'None completed scheduling. The three recorded attempts averaged 58 seconds, and the prototype would not save the time.'],
+      ['Navigation', 'Users looked in multiple places for module controls and care guidance. Some wanted clearer room selection and a more recognizable cleaner icon.'],
+    ],
+  };
+  const nextStepsTable = {
+    caption: 'Assignment 12 · Changes in the final iteration',
+    headers: ['Area', 'Change'],
+    rows: [
+      ['App navigation', 'Moved schedule editing to the Clean page, fixed the schedule controls, moved module toggles into My Cleaner, and added a persistent home icon.'],
+      ['App information', 'Increased the size of the Mess Report and Pet Care Guides.'],
+      ['Robot assembly', 'Added matching assembly symbols and direction cues, and redesigned the scoop connection to fit one way. Step-by-step instructions remained planned.'],
+    ],
+  };
+  const testingCharts = `
+    ${renderTestCharts('High-fidelity app · Users 1–4', 'Across 28 task attempts, 24 were completed. Bars show each participant’s individual time for every task.', 'Individual task time · seconds', [
+      { label: 'Start cleaning', values: [{ label: 'User 1', value: 18 }, { label: 'User 2', value: 10 }, { label: 'User 3', value: 9 }, { label: 'User 4', value: 32 }] },
+      { label: 'Deactivate module', values: [{ label: 'User 1', value: 46 }, { label: 'User 2', value: 11 }, { label: 'User 3', value: 5 }, { label: 'User 4', value: 21 }] },
+      { label: 'Notifications', values: [{ label: 'User 1', value: 6 }, { label: 'User 2', value: 4 }, { label: 'User 3', value: 3 }, { label: 'User 4', value: 3 }] },
+      { label: 'Order refills', values: [{ label: 'User 1', value: 15 }, { label: 'User 2', value: 14 }, { label: 'User 3', value: 23 }, { label: 'User 4', value: 22 }] },
+      { label: 'Vomit guidance', values: [{ label: 'User 1', value: 45 }, { label: 'User 2', value: 10 }, { label: 'User 3', value: 17 }, { label: 'User 4', value: 22 }] },
+      { label: 'Schedule', values: [{ label: 'User 1', value: 61 }, { label: 'User 2', value: 20 }, { label: 'User 3', value: 92 }, { label: 'User 4', value: 52 }] },
+      { label: 'Water levels', values: [{ label: 'User 1', value: 9 }, { label: 'User 2', value: 5 }, { label: 'User 3', value: 5 }, { label: 'User 4', value: 13 }] },
+    ], 'All app task attempts', [{ label: 'Completed', value: 24 }, { label: 'Not completed', value: 4 }])}
+    ${renderTestCharts('Physical cleaner assembly · Users 3–4', 'One participant assembled without help; one needed help correcting the scoop orientation.', 'Assembly time · seconds', [
+      { label: 'User 3 · no help', value: 13, display: '13 s' }, { label: 'User 4 · needed help', value: 83, display: '1m 23s' },
+    ], 'Assembly support needed', [{ label: 'Without help', value: 1 }, { label: 'Needed help', value: 1 }])}
+  `;
+  const userTestMarkup = project.userTestOverview ? `
+    <figure class="user-test-prototype-photo">
+      <img src="${root}assets/petspot-user-tests/cardboard-prototype-assembly.jpg" alt="A participant assembles the cardboard PetSpot prototype during a user test" loading="lazy">
+      <figcaption>Creating a cardboard prototype for testing</figcaption>
+    </figure>
+    ${renderUserTestTable(prototypeTestingTable)}
+    ${renderUserTestTable(appTestingTable)}
+    ${testingCharts}
+    ${renderUserTestTable(nextStepsTable)}` : '';
+  const finalDesignConceptMarkup = project.finalDesignConcept ? `
+    <section class="concept-phase final-design-3d" aria-label="3D concept">
+      <h3>3D concept</h3>
+      <p class="final-design-3d-intro">${escapeHtml(project.finalDesignConcept.introduction)}</p>
+      <article class="concept-card final-design-3d-card">
+        <div class="concept-carousel" role="group" aria-label="PetSpot 3D concept photos" data-concept-carousel>
+          <div class="concept-carousel-slides">${project.finalDesignConcept.images.map((image, imageIndex) => `
+            <figure${imageIndex ? ' hidden' : ''}><img src="${root + escapeHtml(image)}" alt="PetSpot 3D concept view ${imageIndex + 1}" loading="lazy"></figure>`).join('')}
+          </div>
+          ${project.finalDesignConcept.images.length > 1 ? `<div class="concept-carousel-controls"><button type="button" data-carousel-prev aria-label="Previous 3D concept photo"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M10 6 4 12l6 6M4 12h16"/></svg></button><span aria-live="polite" aria-atomic="true" data-carousel-count>1 / ${project.finalDesignConcept.images.length}</span><button type="button" data-carousel-next aria-label="Next 3D concept photo"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m14 6 6 6-6 6M20 12H4"/></svg></button></div>` : ''}
+        </div>
+        <div class="concept-copy">
+          <h4>${escapeHtml(project.finalDesignConcept.title)}</h4>
+          <h5>Description</h5><p>${escapeHtml(project.finalDesignConcept.description)}</p>
+          ${project.finalDesignConcept.individualPartImages?.length ? `<details class="concept-more">
+            <summary>View more: individual parts</summary>
+            <p>Individual component renders from the 3D concept.</p>
+            <div class="concept-carousel" role="group" aria-label="PetSpot individual part images" data-concept-carousel>
+              <div class="concept-carousel-slides">${project.finalDesignConcept.individualPartImages.map((image, imageIndex) => `
+                <figure${imageIndex ? ' hidden' : ''}><img src="${root + escapeHtml(image)}" alt="PetSpot individual part view ${imageIndex + 1}" loading="lazy"></figure>`).join('')}
+              </div>
+              <div class="concept-carousel-controls"><button type="button" data-carousel-prev aria-label="Previous individual part image"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M10 6 4 12l6 6M4 12h16"/></svg></button><span aria-live="polite" aria-atomic="true" data-carousel-count>1 / ${project.finalDesignConcept.individualPartImages.length}</span><button type="button" data-carousel-next aria-label="Next individual part image"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m14 6 6 6-6 6M20 12H4"/></svg></button></div>
+            </div>
+          </details>` : ''}
+        </div>
+      </article>
+    </section>` : '';
+  const introResearchMarkup = isPetSpot ? `
+    <h3 class="research-subheading">Research</h3>
+    <p>${escapeHtml(project.research)}</p>
+    ${project.researchSources?.length ? `<h3 class="research-subheading">Research articles</h3>${researchTable}` : researchTable}
+    ${project.existingProducts?.length ? `<h3 class="research-subheading">Existing products</h3><p>${escapeHtml(project.existingProductsIntro)}</p>${existingProductsTable}` : ''}` : '';
+  const referencesAppendix = project.referenceSections?.length ? `
+    <section class="references-appendix" id="references-appendix" aria-labelledby="references-appendix-title">
+      <span class="case-section-number">APPENDIX</span>
+      <h2 id="references-appendix-title">References</h2>
+      <p>Source links gathered from the project proposal, image board, Master Doc, user-testing materials, and prototype documentation. Duplicate links are consolidated.</p>
+      <div class="references-appendix-grid">${project.referenceSections.map((section) => `
+        <section class="references-appendix-group" aria-label="${escapeHtml(section.title)}">
+          <h3>${escapeHtml(section.title)}</h3>
+          <ul>${section.items.map((item) => `<li><a href="${escapeHtml(item.href)}" target="_blank" rel="noopener noreferrer">${escapeHtml(item.label)} ↗</a><p>${escapeHtml(item.description)}</p></li>`).join('')}</ul>
+        </section>`).join('')}
+      </div>
+    </section>` : '';
+  const petspotAppConcept = isPetSpot ? `
+    <section class="petspot-app-concept" aria-labelledby="petspot-app-concept-title">
+      <div class="petspot-app-concept-heading">
+        <h3 id="petspot-app-concept-title">Interactive app concept</h3>
+        <p>Explore the final PetSpot app concept. Start a clean, manage modules, browse supplies, and review care guidance. This prototype is for demonstration only; it does not connect to a robot or process payments.</p>
+      </div>
+      <div class="petspot-app-concept-layout">
+        <div class="petspot-app-preview">
+        <div class="petspot-app-device" data-petspot-app role="region" aria-label="Interactive PetSpot app prototype">
+          <div class="petspot-app-statusbar"><span>9:41</span><span aria-hidden="true">● ● ● ▰</span></div>
+          <header class="petspot-app-topbar"><button type="button" data-app-nav="home" aria-label="Go to PetSpot home">PetSpot<span class="petspot-app-mark" aria-hidden="true">●</span></button><span class="petspot-app-connected"><i></i> Spot online</span></header>
+          <div class="petspot-app-page-title"><p data-app-eyebrow>HOME BASE</p><h4 data-app-heading>Good evening, Tim</h4></div>
+          <div class="petspot-app-pages">
+            <section data-app-screen="home" class="petspot-app-screen">
+              <button type="button" class="petspot-app-alert" data-app-nav="mess-report"><span class="petspot-app-icon">!</span><span><strong>Spot needs your help</strong><small>Vomit on the bedroom carpet</small></span><span aria-hidden="true">›</span></button>
+              <article class="petspot-app-status-card"><div class="petspot-app-card-heading"><div><small>HOME BASE</small><h5>Spot is docked</h5></div><span class="petspot-app-state"><i></i> Ready</span></div><div class="petspot-app-robot"><span class="petspot-app-robot-dot"></span><span>SPOT</span><small>Connected · Wi-Fi strong</small></div><div class="petspot-app-levels"><div><span>Fresh water</span><strong>67%</strong><i><b style="width:67%"></b></i></div><div><span>Waste bags</span><strong>45/60</strong><i><b style="width:75%"></b></i></div></div><button type="button" class="petspot-app-primary" data-app-nav="clean">Start a clean</button></article>
+              <div class="petspot-app-quick-grid"><button type="button" data-app-nav="mess-report"><span class="petspot-app-icon">↗</span><strong>Mess report</strong><small>7 found this week</small></button><button type="button" data-app-nav="care-guides"><span class="petspot-app-icon">＋</span><strong>Pet care guides</strong><small>Cleaning how-tos</small></button></div>
+            </section>
+
+            <section data-app-screen="clean" class="petspot-app-screen" hidden>
+              <div class="petspot-app-segmented" role="group" aria-label="Cleaning mode"><button type="button" data-clean-mode="spot">Spot clean</button><button type="button" data-clean-mode="rooms" aria-pressed="true">By room</button><button type="button" data-clean-mode="whole">Whole home</button></div>
+              <p class="petspot-app-section-label">CHOOSE ROOMS</p>
+              <div class="petspot-app-room-map" role="group" aria-label="Choose rooms to clean">
+                <button type="button" data-room="Living room" aria-pressed="true"><span>Living room</span><small>Mess found</small></button><button type="button" data-room="Kitchen" aria-pressed="false"><span>Kitchen</span><small>Clear</small></button><button type="button" data-room="Bedroom" aria-pressed="false"><span>Bedroom</span><small>Mess found</small></button><button type="button" data-room="Hall &amp; bath" aria-pressed="false"><span>Hall &amp; bath</span><small>Clear</small></button>
+              </div>
+              <div class="petspot-app-map-legend"><span><i class="is-dock"></i>Dock</span><span><i class="is-found"></i>Mess found</span><span><i class="is-cleaned"></i>Cleaned</span></div>
+              <article class="petspot-app-schedule-card"><div><strong>Scheduled cleaning</strong><small>Auto-run every day</small></div><button type="button" class="petspot-app-switch is-on" data-app-toggle="auto-run" aria-label="Toggle automatic cleaning" aria-pressed="true"><i></i></button><div class="petspot-app-time-fields"><label>Start<input type="time" data-time-start value="08:00"></label><span>to</span><label>End<input type="time" data-time-end value="19:00"></label></div><button type="button" class="petspot-app-text-button" data-app-action="save-schedule">Save schedule</button></article>
+              <p class="petspot-app-clean-status" data-clean-status hidden></p><button type="button" class="petspot-app-primary" data-app-action="start-clean">Start cleaning</button>
+            </section>
+
+            <section data-app-screen="my-cleaner" class="petspot-app-screen" hidden>
+              <article class="petspot-app-status-card"><div class="petspot-app-card-heading"><div><small>ROBOT STATUS</small><h5 data-robot-status>Not cleaning</h5></div><button type="button" class="petspot-app-switch is-on" data-app-toggle="robot-power" aria-label="Turn Spot on or off" aria-pressed="true"><i></i></button></div><div class="petspot-app-mini-robot"><span class="petspot-app-robot-dot"></span><span>Docked</span><strong>8 AM – 7 PM</strong></div></article>
+              <div class="petspot-app-segmented petspot-app-cleaner-tabs" role="group" aria-label="Cleaner details"><button type="button" data-cleaner-tab="robot" aria-pressed="true">Robot</button><button type="button" data-cleaner-tab="base">Base</button><button type="button" data-cleaner-tab="modules">Modules</button></div>
+              <div data-cleaner-panel="robot" class="petspot-app-cleaner-panel"><div class="petspot-app-data-row"><span>Battery</span><strong>86%</strong></div><div class="petspot-app-data-row"><span>Last clean</span><strong>Today · Living room</strong></div><div class="petspot-app-info-card"><strong>Drive system</strong><small>Swap wheels for tread on rugs and rough floors.</small></div></div>
+              <div data-cleaner-panel="base" class="petspot-app-cleaner-panel" hidden><div class="petspot-app-data-row"><span>Fresh water tank</span><button type="button" data-app-action="refill-water">Refilled</button></div><div class="petspot-app-data-row"><span>Waste bags</span><strong>3 of 20 left</strong></div><div class="petspot-app-info-card"><strong>Charging dock</strong><small>Connected · Wi-Fi strong. Auto-empty and refill after every clean.</small></div></div>
+              <div data-cleaner-panel="modules" class="petspot-app-cleaner-panel" hidden><p class="petspot-app-section-label">MODULE CONTROLS</p><div class="petspot-app-module-row"><span><strong>Hair module</strong><small>Installed · 70% life left</small></span><button type="button" class="petspot-app-switch is-on" data-module-toggle="Hair module" aria-label="Toggle hair module" aria-pressed="true"><i></i></button></div><div class="petspot-app-module-row"><span><strong>Sanitation module</strong><small>Installed · 92% life left</small></span><button type="button" class="petspot-app-switch is-on" data-module-toggle="Sanitation module" aria-label="Toggle sanitation module" aria-pressed="true"><i></i></button></div><div class="petspot-app-module-row"><span><strong>Carpet brush</strong><small>Replace soon · 18% life left</small></span><button type="button" class="petspot-app-switch" data-module-toggle="Carpet brush" aria-label="Toggle carpet brush module" aria-pressed="false"><i></i></button></div></div>
+            </section>
+
+            <section data-app-screen="shop" class="petspot-app-screen" hidden>
+              <div class="petspot-app-segmented" role="group" aria-label="Shop category"><button type="button" data-shop-category="Modules" aria-pressed="true">Modules</button><button type="button" data-shop-category="Refills">Refills</button></div>
+              <div class="petspot-app-product-grid" data-product-list="Modules"><article><span class="petspot-app-product-icon">✳</span><strong>Hair module</strong><small>Lifts pet hair from carpets and floors</small><b>$34.99</b><button type="button" data-add-item="Hair module">Add</button></article><article><span class="petspot-app-product-icon">✳</span><strong>Sanitation module</strong><small>Pet-safe disinfecting after messes</small><b>$39.99</b><button type="button" data-add-item="Sanitation module">Add</button></article><article><span class="petspot-app-product-icon">✳</span><strong>Carpet brush</strong><small>Deep clean for rugs and carpet</small><b>$29.99</b><button type="button" data-add-item="Carpet brush">Add</button></article><article><span class="petspot-app-product-icon">✳</span><strong>Tread kit</strong><small>Swap wheels for extra grip</small><b>$44.99</b><button type="button" data-add-item="Tread kit">Add</button></article></div>
+              <div class="petspot-app-product-grid" data-product-list="Refills" hidden><article><span class="petspot-app-product-icon">＋</span><strong>Poop bags · 60 ct</strong><small>Sealed, compostable bags for your base</small><b>$12.99</b><button type="button" data-add-item="Poop bags">Add</button></article><article><span class="petspot-app-product-icon">＋</span><strong>Biodegradable liners</strong><small>Robot seals and swaps these</small><b>$14.99</b><button type="button" data-add-item="Liners">Add</button></article><article><span class="petspot-app-product-icon">＋</span><strong>Pet-safe solution</strong><small>Enzyme formula for pee and vomit</small><b>$16.99</b><button type="button" data-add-item="Pet-safe solution">Add</button></article><article><span class="petspot-app-product-icon">＋</span><strong>Tank filter · 2 pack</strong><small>Keeps the water tank fresh</small><b>$9.99</b><button type="button" data-add-item="Tank filter">Add</button></article></div>
+              <button type="button" class="petspot-app-primary" data-app-nav="cart">View cart <span data-cart-badge>0</span></button>
+            </section>
+
+            <section data-app-screen="settings" class="petspot-app-screen" hidden>
+              <article class="petspot-app-setting-row"><span><strong>Auto run</strong><small>Clean on a schedule</small></span><button type="button" class="petspot-app-switch is-on" data-app-toggle="auto-run" aria-label="Toggle auto run" aria-pressed="true"><i></i></button></article>
+              <div class="petspot-app-info-card"><strong>Schedule</strong><small>Set cleaning times on the Clean page.</small><button type="button" data-app-nav="clean">Edit schedule →</button></div>
+              <p class="petspot-app-section-label">ALERTS</p><div class="petspot-app-setting-row"><span><strong>Low water or bags</strong><small>Get a reminder when supplies run low</small></span><button type="button" class="petspot-app-switch is-on" data-app-toggle="low-alerts" aria-label="Toggle low supply alerts" aria-pressed="true"><i></i></button></div><div class="petspot-app-setting-row"><span><strong>Mess found</strong><small>Get notified when Spot needs help</small></span><button type="button" class="petspot-app-switch is-on" data-app-toggle="mess-alerts" aria-label="Toggle mess alerts" aria-pressed="true"><i></i></button></div><div class="petspot-app-setting-row"><span><strong>Walk reminders</strong><small>Support your pet’s daily routine</small></span><button type="button" class="petspot-app-switch" data-app-toggle="walk-alerts" aria-label="Toggle walk reminders" aria-pressed="false"><i></i></button></div>
+            </section>
+
+            <section data-app-screen="care-guides" class="petspot-app-screen" hidden>
+              <p class="petspot-app-section-label">CLEANING HOW-TOS</p><div class="petspot-app-guide-filters" role="group" aria-label="Filter care guides"><button type="button" data-guide-filter="All" aria-pressed="true">All</button><button type="button" data-guide-filter="Pee">Pee</button><button type="button" data-guide-filter="Vomit">Vomit</button><button type="button" data-guide-filter="Digestive">Digestive</button><button type="button" data-guide-filter="Hair">Hair</button></div><article class="petspot-app-guide-card"><span class="petspot-app-icon">↗</span><div><small>4 MIN · MOST COMMON</small><h5 data-guide-heading>Vomit on carpet</h5><ol data-guide-steps><li>Lift off solids with a paper towel or scoop.</li><li>Blot the spot. Don’t rub it deeper into the carpet.</li><li>Apply an enzyme pet cleaner. Keep it damp, not soaked.</li><li>Repeated vomiting? Call your vet.</li></ol></div></article><p class="petspot-app-guide-note">Guides offer general tips. For health concerns, ask your vet.</p></section>
+
+            <section data-app-screen="mess-report" class="petspot-app-screen" hidden><div class="petspot-app-stat-grid"><article><strong>7</strong><small>Found this week</small></article><article><strong>6</strong><small>Cleaned by Spot</small></article><article><strong>4.5/5</strong><small>Your rating</small></article></div><p class="petspot-app-section-label">RECENT MESS REPORTS</p><div class="petspot-app-report-row"><span>◉</span><div><strong>Vomit · Carpet</strong><small>Bedroom · Today, 9:42 AM</small></div><b>Needs you</b></div><div class="petspot-app-report-row"><span>◉</span><div><strong>Pee · Hardwood</strong><small>Kitchen · Yesterday, 11:05 AM</small></div><b class="is-done">Cleaned</b></div><div class="petspot-app-report-row"><span>◉</span><div><strong>Pet hair · Rug</strong><small>Living room · Yesterday</small></div><b class="is-done">Cleaned</b></div><button type="button" class="petspot-app-primary" data-app-nav="clean">Clean a mess</button></section>
+
+            <section data-app-screen="cart" class="petspot-app-screen" hidden><p class="petspot-app-section-label">YOUR CART</p><div data-cart-items class="petspot-app-cart-items"><div class="petspot-app-empty-cart"><span>⌑</span><strong>Your cart is empty</strong><small>Add modules or refills from the Shop.</small><button type="button" class="petspot-app-text-button" data-app-nav="shop">Browse the shop</button></div></div><div class="petspot-app-cart-total" data-cart-total hidden><span>Prototype total</span><strong data-cart-total-value>$0.00</strong></div><p class="petspot-app-checkout-note">Prototype checkout. No payment or personal information needed.</p><button type="button" class="petspot-app-primary" data-app-action="checkout" disabled>Place order</button></section>
+
+            <section data-app-screen="order-confirmed" class="petspot-app-screen petspot-app-order" hidden><span class="petspot-app-order-check">✓</span><p class="petspot-app-section-label">ORDER CONFIRMED</p><h5>Order placed!</h5><p>Thanks! Spot’s supplies are on the way.</p><div class="petspot-app-info-card"><span>Order number</span><strong>PS-20481</strong><small>Spot will remind you when it’s time to reorder.</small></div><button type="button" class="petspot-app-primary" data-app-nav="home">Back to home</button><button type="button" class="petspot-app-text-button" data-app-nav="shop">Keep shopping</button></section>
+          </div>
+          <nav class="petspot-app-bottom-nav" aria-label="PetSpot app navigation"><button type="button" data-app-nav="home" aria-pressed="true"><span>⌂</span>Home</button><button type="button" data-app-nav="my-cleaner" aria-pressed="false"><span>◉</span>My Cleaner</button><button type="button" class="is-clean-tab" data-app-nav="clean" aria-pressed="false" aria-label="Clean"><span>＋</span></button><button type="button" data-app-nav="shop" aria-pressed="false"><span>▧</span>Shop</button><button type="button" data-app-nav="settings" aria-pressed="false"><span>☷</span>Settings</button></nav>
+          <div class="petspot-app-home-indicator" aria-hidden="true"><i></i></div>
+          <div class="petspot-app-toast" role="status" aria-live="polite" hidden></div>
+        </div>
+        </div>
+        <aside class="petspot-app-concept-notes"><span class="petspot-app-note-label">TRY THE PROTOTYPE</span><h4>Designed for everyday pet care.</h4><p>The final app concept brings cleaning controls, module management, supplies, and care guidance together in one place.</p><ul><li>Choose rooms and set a cleaning schedule.</li><li>Toggle modules from My Cleaner.</li><li>Browse supplies and try a sample checkout.</li><li>Open mess reports and practical care guides.</li></ul></aside>
+      </div>
+    </section>` : '';
   return innerPage(`projects / ${escapeHtml(project.id)}`, hasPageImage ? null : escapeHtml(project.title), `
     ${hero}
     ${project.sample ? '<p class="sample-note">Sample case study · replace these prompts with your project details</p>' : ''}
     <div class="case-study-layout">
-      <nav class="case-nav" aria-label="Case study sections">${caseSections.map(([id, title]) => `<a href="#${id}">${escapeHtml(title)}</a>`).join('')}</nav>
+      <nav class="case-nav" aria-label="Case study sections">${caseSections.map(([id, title]) => `<a href="#${id}">${escapeHtml(title)}</a>`).join('')}${referencesAppendix ? '<a href="#references-appendix">Appendix</a>' : ''}</nav>
       <div class="case-sections">${caseSections.map(([id, title, body], index) => `
         <section class="case-section" id="${id}" aria-labelledby="case-title-${index}">
           <span class="case-section-number">${String(index + 1).padStart(2, '0')}</span>
-          <div><h2 id="case-title-${index}">${escapeHtml(title)}</h2>${id === 'introduction' && project.introQuestion ? `<p class="case-intro-prompt">We started with a question:</p><p class="case-intro-question">${escapeHtml(project.introQuestion)}</p><p>${escapeHtml(body)}</p>` : id === 'research' ? `<p>${escapeHtml(body)}</p>${project.researchSources?.length ? `<h3 class="research-subheading">Research articles</h3>${researchTable}` : researchTable}${project.existingProducts?.length ? `<h3 class="research-subheading">Existing products</h3><p>${escapeHtml(project.existingProductsIntro)}</p>${existingProductsTable}` : ''}` : id === 'interviews' && project.interviewQuotes?.length ? `<p>${escapeHtml(body)}</p><h3 class="research-subheading">Selected excerpts from written interview notes</h3><div class="interview-quotes">${project.interviewQuotes.map(({ quote, source }) => `<blockquote><p>“${escapeHtml(quote)}”</p><cite>${escapeHtml(source)}</cite></blockquote>`).join('')}</div>` : id === 'insight' && project.id === 'petspot-cleaner-robot' ? `<p>${escapeHtml(body)}</p><figure class="insight-image"><img src="${root}Image%20Board.webp?v=3" alt="PetSpot image board showing visual references and inspiration for the cleaner robot concept" loading="lazy"><figcaption>PetSpot image board</figcaption></figure>` : `<p>${escapeHtml(body)}</p>`}</div>
+          <div>
+            <h2 id="case-title-${index}">${escapeHtml(title)}</h2>
+            ${id === 'introduction' && project.introQuestion ? `<p class="case-intro-prompt">We started with a question:</p><p class="case-intro-question">${escapeHtml(project.introQuestion)}</p><p>${escapeHtml(body)}</p>${introResearchMarkup}`
+              : id === 'research' ? `<p>${escapeHtml(body)}</p>${project.researchSources?.length ? `<h3 class="research-subheading">Research articles</h3>${researchTable}` : researchTable}${project.existingProducts?.length ? `<h3 class="research-subheading">Existing products</h3><p>${escapeHtml(project.existingProductsIntro)}</p>${existingProductsTable}` : ''}`
+                : id === 'interviews' && project.interviewQuotes?.length ? `<p>${escapeHtml(body)}</p><h3 class="research-subheading">Selected excerpts from written interview notes</h3><div class="interview-quotes">${project.interviewQuotes.map(({ quote, source }) => `<blockquote><p>“${escapeHtml(quote)}”</p><cite>${escapeHtml(source)}</cite></blockquote>`).join('')}</div>`
+                  : id === 'user-tests' && project.userTestCases?.length ? `<p>${escapeHtml(body)}</p>${userTestMarkup}`
+                    : id === 'prototyping' && project.conceptIterations?.length ? `<p>${escapeHtml(body)}</p>${conceptIterations}${higherFidelityPrototype}`
+                      : id === 'final-design' && project.finalDesignConcept ? `<p>${escapeHtml(body)}</p>${petspotAppConcept}${finalDesignConceptMarkup}`
+                        : id === 'insight' && isPetSpot ? `<p>${escapeHtml(body)}</p><figure class="insight-image"><img src="${root}Image%20Board.webp?v=3" alt="PetSpot image board showing visual references and inspiration for the cleaner robot concept" loading="lazy"><figcaption>PetSpot image board</figcaption></figure>`
+                          : `<p>${escapeHtml(body)}</p>`}
+          </div>
         </section>`).join('')}</div>
-    </div>`);
+    </div>
+    ${referencesAppendix}`);
 }
 
 const pages = { home, about, resume, project: projectPage };
@@ -249,6 +513,268 @@ document.querySelector('#app').innerHTML = `
 
 if (page === 'project' && new URLSearchParams(window.location.search).get('id') === 'petspot-cleaner-robot') {
   document.body.classList.add('petspot-theme');
+  document.querySelectorAll('[data-concept-carousel]').forEach((carousel) => {
+    const slides = [...carousel.querySelectorAll('.concept-carousel-slides figure')];
+    const count = carousel.querySelector('[data-carousel-count]');
+    let current = 0;
+    let requested = 0;
+    let transitionId = 0;
+    let fallbackTimer;
+    const controls = [...carousel.querySelectorAll('[data-carousel-prev], [data-carousel-next]')];
+    const preload = (index) => {
+      const image = slides[(index + slides.length) % slides.length]?.querySelector('img');
+      if (!image) return;
+      image.loading = 'eager';
+      image.fetchPriority = 'low';
+      if (!image.complete) image.decode().catch(() => {});
+    };
+    const preloadNeighbors = (index) => {
+      preload(index + 1);
+      preload(index - 1);
+    };
+    const show = (index, direction) => {
+      requested = (index + slides.length) % slides.length;
+      if (requested === current) return;
+      const requestId = ++transitionId;
+      const nextSlide = slides[requested];
+      const nextImage = nextSlide.querySelector('img');
+      nextImage.loading = 'eager';
+      const reveal = () => {
+        if (requestId !== transitionId) return;
+        const previousSlide = slides[current];
+        const previousImage = previousSlide.querySelector('img');
+        current = requested;
+        nextSlide.hidden = false;
+        count.textContent = `${current + 1} / ${slides.length}`;
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          previousSlide.hidden = true;
+          return;
+        }
+        controls.forEach((button) => { button.disabled = true; });
+        nextImage.classList.remove('is-entering');
+        previousImage.classList.remove('is-leaving');
+        nextImage.dataset.direction = direction;
+        previousImage.dataset.direction = direction;
+        void nextImage.offsetWidth;
+        nextImage.classList.add('is-entering');
+        previousImage.classList.add('is-leaving');
+        preloadNeighbors(current);
+        const finish = () => {
+          window.clearTimeout(fallbackTimer);
+          previousSlide.hidden = true;
+          nextImage.classList.remove('is-entering');
+          previousImage.classList.remove('is-leaving');
+          controls.forEach((button) => { button.disabled = false; });
+        };
+        nextImage.addEventListener('animationend', finish, { once: true });
+        fallbackTimer = window.setTimeout(finish, 520);
+      };
+      if (nextImage.complete && nextImage.naturalWidth > 0) reveal();
+      else nextImage.decode().then(reveal).catch(reveal);
+    };
+    const collapsedDetails = carousel.closest('details:not([open])');
+    if (collapsedDetails) collapsedDetails.addEventListener('toggle', () => {
+      if (collapsedDetails.open) preloadNeighbors(current);
+    });
+    else preloadNeighbors(current);
+    carousel.querySelector('[data-carousel-prev]')?.addEventListener('click', () => show(requested - 1, 'previous'));
+    carousel.querySelector('[data-carousel-next]')?.addEventListener('click', () => show(requested + 1, 'next'));
+  });
+  const app = document.querySelector('[data-petspot-app]');
+  if (app) {
+    const state = {
+      screen: 'home', mode: 'rooms', selectedRooms: new Set(['Living room']), cleanerTab: 'robot',
+      shopCategory: 'Modules', cart: new Map(), cleaning: false,
+      toggles: { 'auto-run': true, 'robot-power': true, 'low-alerts': true, 'mess-alerts': true, 'walk-alerts': false },
+      modules: { 'Hair module': true, 'Sanitation module': true, 'Carpet brush': false },
+    };
+    const productPrices = {
+      'Hair module': 34.99, 'Sanitation module': 39.99, 'Carpet brush': 29.99, 'Tread kit': 44.99,
+      'Poop bags': 12.99, Liners: 14.99, 'Pet-safe solution': 16.99, 'Tank filter': 9.99,
+    };
+    let toastTimer;
+    const showToast = (message) => {
+      const toast = app.querySelector('.petspot-app-toast');
+      toast.textContent = message;
+      toast.hidden = false;
+      window.clearTimeout(toastTimer);
+      toastTimer = window.setTimeout(() => { toast.hidden = true; }, 2600);
+    };
+    const showScreen = (screen) => {
+      state.screen = screen;
+      app.querySelectorAll('[data-app-screen]').forEach((panel) => { panel.hidden = panel.dataset.appScreen !== screen; });
+      const heading = app.querySelector('[data-app-heading]');
+      const eyebrow = app.querySelector('[data-app-eyebrow]');
+      const titles = {
+        home: ['Good evening, Tim', 'HOME BASE'], clean: ['Clean', 'CLEANING'],
+        'my-cleaner': ['My Cleaner', 'YOUR PETSPOT'], shop: ['Shop', 'SUPPLIES'],
+        settings: ['Settings', 'PREFERENCES'], 'care-guides': ['Pet care guides', 'CLEANING HOW-TOS'],
+        'mess-report': ['Mess report', 'CLEANING HISTORY'], cart: ['Cart', 'SHOPPING'],
+        'order-confirmed': ['Order placed!', 'ORDER CONFIRMED'],
+      };
+      [heading.textContent, eyebrow.textContent] = titles[screen] || titles.home;
+      const activeTab = ['care-guides', 'mess-report', 'order-confirmed'].includes(screen) ? 'home' : screen === 'cart' ? 'shop' : screen;
+      app.querySelectorAll('[data-app-nav]').forEach((button) => {
+        button.setAttribute('aria-pressed', String(button.dataset.appNav === activeTab));
+      });
+    };
+    const updateCart = () => {
+      const quantity = [...state.cart.values()].reduce((sum, count) => sum + count, 0);
+      const total = [...state.cart.entries()].reduce((sum, [name, count]) => sum + (productPrices[name] || 0) * count, 0);
+      const badge = app.querySelector('[data-cart-badge]');
+      badge.textContent = String(quantity);
+      const items = app.querySelector('[data-cart-items]');
+      const totalBox = app.querySelector('[data-cart-total]');
+      const checkout = app.querySelector('[data-app-action="checkout"]');
+      if (!quantity) {
+        items.innerHTML = '<div class="petspot-app-empty-cart"><span>⌑</span><strong>Your cart is empty</strong><small>Add modules or refills from the Shop.</small><button type="button" class="petspot-app-text-button" data-app-nav="shop">Browse the shop</button></div>';
+        totalBox.hidden = true;
+        checkout.disabled = true;
+      } else {
+        items.innerHTML = [...state.cart.entries()].map(([name, count]) => `<div class="petspot-app-cart-line"><span>${name} × ${count}</span><strong>$${((productPrices[name] || 0) * count).toFixed(2)}</strong><button type="button" data-remove-item="${name}">Remove</button></div>`).join('');
+        totalBox.hidden = false;
+        app.querySelector('[data-cart-total-value]').textContent = `$${total.toFixed(2)}`;
+        checkout.disabled = false;
+      }
+    };
+    const setRoomSelection = () => {
+      app.querySelectorAll('[data-room]').forEach((button) => {
+        button.setAttribute('aria-pressed', String(state.selectedRooms.has(button.dataset.room)));
+      });
+    };
+    const formatTime = (value) => {
+      if (!value) return '';
+      const [hourText, minute] = value.split(':');
+      const hour = Number(hourText);
+      return `${hour % 12 || 12}:${minute} ${hour >= 12 ? 'PM' : 'AM'}`;
+    };
+    const guideContent = {
+      All: ['Vomit on carpet', ['Lift off any solids with a paper towel or scoop.', 'Blot the spot. Don’t rub it deeper into the carpet.', 'Apply an enzyme pet cleaner. Keep it damp, not soaked.', 'Repeated vomiting? Call your vet.']],
+      Pee: ['Pee on carpet or fabric', ['Blot up as much liquid as you can.', 'Use an enzyme pet cleaner according to its directions.', 'Let the area dry fully before your pet returns.', 'Recurring accidents may need veterinary advice.']],
+      Vomit: ['Vomit on carpet', ['Lift off any solids with a paper towel or scoop.', 'Blot the spot. Don’t rub it deeper into the carpet.', 'Apply an enzyme pet cleaner. Keep it damp, not soaked.', 'Repeated vomiting? Call your vet.']],
+      Digestive: ['Digestive upset', ['Clean the area with gloves and absorbent towels.', 'Use a pet-safe cleaner suitable for the surface.', 'Wash your hands and launder soiled fabrics.', 'Contact your vet if symptoms continue.']],
+      Hair: ['Shedding & pet hair', ['Remove loose hair with a brush or lint tool.', 'Vacuum rugs and upholstery with a pet-hair attachment.', 'Wash removable covers regularly.', 'Ask your groomer about a suitable brushing routine.']],
+    };
+    app.addEventListener('click', (event) => {
+      const button = event.target.closest('button');
+      if (!button || !app.contains(button)) return;
+      if (button.dataset.appNav) {
+        showScreen(button.dataset.appNav);
+        return;
+      }
+      if (button.dataset.cleanMode) {
+        state.mode = button.dataset.cleanMode;
+        app.querySelectorAll('[data-clean-mode]').forEach((item) => item.setAttribute('aria-pressed', String(item === button)));
+        if (state.mode === 'whole') state.selectedRooms = new Set(['Living room', 'Kitchen', 'Bedroom', 'Hall & bath']);
+        else if (state.mode === 'spot') state.selectedRooms = new Set(['Bedroom']);
+        setRoomSelection();
+        return;
+      }
+      if (button.dataset.room) {
+        if (state.mode === 'whole') {
+          state.mode = 'rooms';
+          app.querySelectorAll('[data-clean-mode]').forEach((item) => item.setAttribute('aria-pressed', String(item.dataset.cleanMode === 'rooms')));
+        }
+        if (state.mode === 'spot') state.selectedRooms = new Set([button.dataset.room]);
+        else if (state.selectedRooms.has(button.dataset.room)) state.selectedRooms.delete(button.dataset.room);
+        else state.selectedRooms.add(button.dataset.room);
+        setRoomSelection();
+        return;
+      }
+      if (button.dataset.cleanerTab) {
+        state.cleanerTab = button.dataset.cleanerTab;
+        app.querySelectorAll('[data-cleaner-tab]').forEach((item) => item.setAttribute('aria-pressed', String(item === button)));
+        app.querySelectorAll('[data-cleaner-panel]').forEach((panel) => { panel.hidden = panel.dataset.cleanerPanel !== state.cleanerTab; });
+        return;
+      }
+      if (button.dataset.shopCategory) {
+        state.shopCategory = button.dataset.shopCategory;
+        app.querySelectorAll('[data-shop-category]').forEach((item) => item.setAttribute('aria-pressed', String(item === button)));
+        app.querySelectorAll('[data-product-list]').forEach((list) => { list.hidden = list.dataset.productList !== state.shopCategory; });
+        return;
+      }
+      if (button.dataset.guideFilter) {
+        const [title, steps] = guideContent[button.dataset.guideFilter] || guideContent.All;
+        app.querySelectorAll('[data-guide-filter]').forEach((item) => item.setAttribute('aria-pressed', String(item === button)));
+        app.querySelector('[data-guide-heading]').textContent = title;
+        app.querySelector('[data-guide-steps]').innerHTML = steps.map((step) => `<li>${step}</li>`).join('');
+        return;
+      }
+      if (button.dataset.appToggle) {
+        const key = button.dataset.appToggle;
+        state.toggles[key] = !state.toggles[key];
+        app.querySelectorAll(`[data-app-toggle="${key}"]`).forEach((toggle) => {
+          toggle.classList.toggle('is-on', state.toggles[key]);
+          toggle.setAttribute('aria-pressed', String(state.toggles[key]));
+        });
+        if (key === 'robot-power') app.querySelector('[data-robot-status]').textContent = state.toggles[key] ? 'Not cleaning' : 'Off';
+        showToast(`${key === 'robot-power' ? 'Spot' : key.replaceAll('-', ' ')} ${state.toggles[key] ? 'on' : 'off'}`);
+        return;
+      }
+      if (button.dataset.moduleToggle) {
+        const key = button.dataset.moduleToggle;
+        state.modules[key] = !state.modules[key];
+        button.classList.toggle('is-on', state.modules[key]);
+        button.setAttribute('aria-pressed', String(state.modules[key]));
+        showToast(`${key} ${state.modules[key] ? 'on' : 'off'}`);
+        return;
+      }
+      if (button.dataset.addItem) {
+        const key = button.dataset.addItem;
+        state.cart.set(key, (state.cart.get(key) || 0) + 1);
+        updateCart();
+        showToast(`${key} added to cart`);
+        return;
+      }
+      if (button.dataset.removeItem) {
+        const key = button.dataset.removeItem;
+        const count = state.cart.get(key) || 0;
+        if (count <= 1) state.cart.delete(key);
+        else state.cart.set(key, count - 1);
+        updateCart();
+        return;
+      }
+      if (button.dataset.appAction === 'save-schedule') {
+        const start = formatTime(app.querySelector('[data-time-start]').value);
+        const end = formatTime(app.querySelector('[data-time-end]').value);
+        showToast(start && end ? `Schedule saved · ${start} to ${end}` : 'Choose a start and end time');
+        return;
+      }
+      if (button.dataset.appAction === 'start-clean') {
+        if (state.cleaning) {
+          state.cleaning = false;
+          app.querySelector('[data-clean-status]').hidden = true;
+          button.textContent = 'Start cleaning';
+          app.querySelector('[data-robot-status]').textContent = state.toggles['robot-power'] ? 'Not cleaning' : 'Off';
+          showToast('Spot is heading back to base');
+        } else if (!state.selectedRooms.size) {
+          showToast('Choose a room to clean');
+        } else if (!state.toggles['robot-power']) {
+          showToast('Turn Spot on first');
+        } else {
+          state.cleaning = true;
+          const status = app.querySelector('[data-clean-status]');
+          status.textContent = `Cleaning ${[...state.selectedRooms].join(', ')} · about 24 min left`;
+          status.hidden = false;
+          button.textContent = 'Return to base';
+          app.querySelector('[data-robot-status]').textContent = 'Cleaning';
+          showToast('Cleaning has begun');
+        }
+        return;
+      }
+      if (button.dataset.appAction === 'refill-water') {
+        showToast('Water tank marked as refilled');
+        return;
+      }
+      if (button.dataset.appAction === 'checkout') {
+        if (![...state.cart.values()].some(Boolean)) return;
+        state.cart.clear();
+        updateCart();
+        showScreen('order-confirmed');
+      }
+    });
+    updateCart();
+  }
   const sections = [...document.querySelectorAll('.case-section')];
   const sectionLinks = [...document.querySelectorAll('.case-nav a')];
   if ('IntersectionObserver' in window) {
