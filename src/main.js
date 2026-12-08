@@ -279,7 +279,7 @@ function projectPage() {
     }).join('');
     const max = Math.max(...barData.flatMap((item) => item.values ? item.values.map((seriesItem) => seriesItem.value) : [item.value]), 1);
     const groupedBars = barData.some((item) => item.values);
-    const groupedChart = (() => {
+    const groupedChart = groupedBars ? (() => {
       const width = 640, height = 300, left = 34, right = 12, top = 38, bottom = 62;
       const plotWidth = width - left - right, plotHeight = height - top - bottom;
       const groupWidth = plotWidth / barData.length, barWidth = 12, barGap = 3;
@@ -301,10 +301,10 @@ function projectPage() {
         const label = escapeHtml(task.label).replace(' ', `<tspan x="${center}" dy="9">`);
         return `<g>${bars}<text x="${center}" y="${top + plotHeight + 15}" text-anchor="middle" class="test-svg-task"><tspan x="${center}">${label}</tspan></text></g>`;
       }).join('');
-      const aria = barData.map((task) => `${task.label}: ${task.values.map((item) => `${item.label} ${item.value} seconds`).join(', ')}`).join('; ');
+      const aria = barData.map((task) => `${task.label}: ${(task.values ?? []).map((item) => `${item.label} ${item.value} seconds`).join(', ')}`).join('; ');
       return `<svg class="test-grouped-chart" viewBox="0 0 ${width} ${height}" role="img" aria-label="${escapeHtml(aria)}">${legend}${grid}${groups}</svg>`;
-    })();
-    const barRows = barData.map((item) => `<div class="test-bar-row" role="listitem"><span class="test-bar-label">${escapeHtml(item.label)}</span><span class="test-bar-track"><span class="test-bar-fill" style="width:${Math.max(2, (item.value / max) * 100)}%"></span></span><strong>${escapeHtml(item.display)}</strong></div>`).join('');
+    })() : '';
+    const barRows = groupedBars ? '' : barData.map((item) => `<div class="test-bar-row" role="listitem"><span class="test-bar-label">${escapeHtml(item.label)}</span><span class="test-bar-track"><span class="test-bar-fill" style="width:${Math.max(2, (item.value / max) * 100)}%"></span></span><strong>${escapeHtml(item.display)}</strong></div>`).join('');
     return `<section class="test-chart-section" aria-label="${escapeHtml(title)} charts">
       <h4>${escapeHtml(title)}</h4><p>${escapeHtml(description)}</p>
       <div class="test-chart-grid">
