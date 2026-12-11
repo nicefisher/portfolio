@@ -1,7 +1,7 @@
 import { defineConfig } from 'vite';
 
 export default defineConfig({
-  base: './',
+  base: '/portfolio/',
   build: {
     rollupOptions: {
       input: ['index.html', 'about/index.html', 'resume/index.html', 'project/index.html'],
