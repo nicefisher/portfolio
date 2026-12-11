@@ -55,7 +55,7 @@ main:focus { outline: none; }
 nav { align-self: stretch; display: flex; gap: 32px; align-items: stretch; }
 nav a { position: relative; display: grid; place-items: center; font-size: 14px; font-weight: 550; color: var(--muted); }
 nav a:hover, nav a[aria-current], nav .parent-link { color: var(--accent); }
-nav a[aria-current]::after, nav .parent-link::after { content: ""; position: absolute; bottom: 0; width: 100%; height: 2px; background: var(--bright); }
+nav a[aria-current]::after, nav .parent-link::after { content: ""; position: absolute; right: 0; bottom: 0; left: 0; width: 100%; height: 2px; background: var(--bright); }
 
 .hero {
   display: flex;
@@ -274,8 +274,16 @@ body.petspot-theme .project-page .case-section h2 { color: #123a35; }
 body.petspot-theme .project-page .case-section { padding-inline: 0; text-align: left; }
 body.petspot-theme .project-page .case-section-number { text-align: left; }
 body.petspot-theme .project-page .case-study-layout { display: grid; grid-template-columns: minmax(130px, 1fr) minmax(0, 900px); gap: clamp(28px, 4vw, 48px); align-items: start; }
-body.petspot-theme .project-page .case-nav { position: sticky; top: 28px; align-self: start; height: max-content; display: flex; flex-direction: column; align-items: flex-start; gap: 12px; max-width: none; margin: 0; }
-body.petspot-theme .project-page .case-nav a { padding: 0; border: 0; border-radius: 0; background: transparent; color: #617e77; font-size: 13px; line-height: 1.4; }
+body.petspot-theme .project-page .case-nav { position: sticky; top: 28px; align-self: start; height: max-content; display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: 12px; width: 100%; max-width: none; margin: 0; text-align: left; }
+body.petspot-theme .project-page .case-nav-group { display: grid; gap: 5px; width: 100%; min-width: 0; }
+body.petspot-theme .project-page .case-nav-subitems { display: grid; grid-template-rows: 0fr; margin-left: 0; padding-left: 0; border-left: 0; text-align: left; opacity: 0; visibility: hidden; transform: translateY(-7px); transition: grid-template-rows 260ms ease, opacity 200ms ease, transform 260ms ease, visibility 260ms; }
+body.petspot-theme .project-page .case-nav-group.is-active .case-nav-subitems { grid-template-rows: 1fr; opacity: 1; visibility: visible; transform: translateY(0); }
+body.petspot-theme .project-page .case-nav-subitems-content { display: grid; min-height: 0; gap: 3px; overflow: hidden; }
+body.petspot-theme .project-page .case-nav-subitems a { padding: 3px 6px; border: 0; border-radius: 4px; background: transparent; color: #829991; font-size: 10.5px; line-height: 1.35; }
+body.petspot-theme .project-page .case-nav-subitems a:hover { color: #0f6b60; background: #e8f6ee; text-decoration: none; }
+body.petspot-theme .project-page .case-nav a { display: block; width: 100%; padding: 0; border: 0; border-radius: 0; background: transparent; color: #617e77; font-size: 13px; line-height: 1.4; text-align: left; }
+body.petspot-theme .project-page .case-nav .case-nav-subitems a { color: #829991; font-size: 10.5px; }
+body.petspot-theme .project-page .case-nav a[href="#final-design"] { color: #104f49; font-size: 16px; font-weight: 700; }
 body.petspot-theme .project-page .case-nav a:hover { color: #0f6b60; text-decoration: underline; }
 body.petspot-theme .project-page .case-nav a[aria-current="location"] { color: #0f6b60; font-weight: 650; }
 body.petspot-theme .project-page .case-sections { width: 100%; max-width: none; margin: 0; border-top: 0; }
@@ -285,6 +293,7 @@ body.petspot-reveal-ready .project-page .case-section.is-visible { opacity: 1; t
 body.petspot-theme .project-page .case-section-number { margin-bottom: 10px; color: #617e77; font-size: 11px; letter-spacing: .12em; }
 body.petspot-theme .project-page .case-section h2 { margin-bottom: 18px; font-size: clamp(23px, 2.5vw, 30px); line-height: 1.2; letter-spacing: -.025em; }
 body.petspot-theme .project-page .case-section h2::after { content: ""; display: block; width: 34px; height: 2px; margin-top: 12px; border-radius: 2px; background: #ff7868; }
+body.petspot-theme .project-page .case-section :is(h3, h4, h5)[id] { scroll-margin-top: 28px; }
 body.petspot-theme .project-page .case-section p { max-width: 62ch; margin-inline: 0; text-align: left; line-height: 1.75; }
 body.petspot-theme .project-page .insight-image { width: min(100%, 760px); margin: 24px 0 0; }
 body.petspot-theme .project-page .insight-image img { display: block; width: 100%; height: auto; border: 1px solid #dcebe3; border-radius: 12px; }
@@ -303,10 +312,38 @@ body.petspot-theme .project-page .research-table .research-secondary-links { dis
 body.petspot-theme .project-page .existing-products-table { min-width: 760px; }
 body.petspot-theme .project-page .research-subheading { margin: 36px 0 11px; color: #123a35; font-size: 18px; font-weight: 650; line-height: 1.3; letter-spacing: -.015em; }
 body.petspot-theme .project-page .research-subheading::after { content: ""; display: block; width: 24px; height: 2px; margin-top: 8px; border-radius: 2px; background: #ff7868; }
+body.petspot-theme .project-page .research-data-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; width: min(100%, 820px); margin: 20px 0 28px; }
+body.petspot-theme .project-page .research-data-card { min-width: 0; margin: 0; padding: 18px; border: 1px solid #dcebe3; border-radius: 12px; background: #fbfefc; }
+body.petspot-theme .project-page .research-data-card figcaption { display: grid; gap: 5px; color: #617e77; font-size: 12px; line-height: 1.5; }
+body.petspot-theme .project-page .research-data-label { color: #0f766e; font: 500 9px/1.5 var(--mono); letter-spacing: .08em; text-transform: uppercase; }
+body.petspot-theme .project-page .research-data-card figcaption strong { color: #123a35; font-size: 23px; line-height: 1.2; }
+body.petspot-theme .project-page .research-data-track,
+body.petspot-theme .project-page .research-data-metrics i { display: block; height: 10px; margin-top: 20px; overflow: hidden; border-radius: 99px; background: #e6f0ea; }
+body.petspot-theme .project-page .research-data-track span,
+body.petspot-theme .project-page .research-data-metrics i b { display: block; width: var(--research-value, 20%); height: 100%; border-radius: inherit; background: linear-gradient(90deg, #0f766e, #45b78b); }
+body.petspot-theme .project-page .research-data-scale { display: flex; justify-content: space-between; margin-top: 5px; color: #789188; font: 9px/1.5 var(--mono); }
+body.petspot-theme .project-page .research-data-scale span:nth-child(2) { color: #0f766e; font-weight: 600; }
+body.petspot-theme .project-page .research-data-metrics { display: grid; gap: 16px; margin-top: 17px; }
+body.petspot-theme .project-page .research-data-metrics > div { display: grid; grid-template-columns: 1fr auto; gap: 5px 12px; align-items: center; color: #617e77; font-size: 11px; line-height: 1.4; }
+body.petspot-theme .project-page .research-data-metrics strong { color: #123a35; font: 600 13px/1.3 var(--mono); }
+body.petspot-theme .project-page .research-data-metrics i { grid-column: 1 / -1; height: 7px; margin: 0; }
+body.petspot-theme .project-page .research-data-card small { display: block; margin-top: 16px; color: #617e77; font-size: 10px; line-height: 1.5; }
+body.petspot-theme .project-page .research-data-card small a { color: #0f6b60; text-decoration: underline; text-decoration-color: #9ec8bb; text-underline-offset: 2px; }
 body.petspot-theme .project-page .interview-quotes { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-top: 16px; }
-body.petspot-theme .project-page .interview-quotes blockquote { margin: 0; padding: 18px; border: 1px solid #dcebe3; border-radius: 12px; background: #f6faf7; }
-body.petspot-theme .project-page .interview-quotes blockquote p { margin: 0 0 14px; color: #123a35; font-size: 15px; line-height: 1.55; }
+body.petspot-theme .project-page .interview-quotes blockquote { position: relative; margin: 0 0 8px; padding: 20px; border: 1px solid #cbe6d8; border-radius: 17px 17px 17px 5px; background: linear-gradient(145deg, #f5fcf7, #fff8f3); box-shadow: 0 12px 26px -22px #104f4966; }
+body.petspot-theme .project-page .interview-quotes blockquote::after { position: absolute; bottom: -7px; left: 22px; width: 13px; height: 13px; transform: rotate(-45deg); border-bottom: 1px solid #cbe6d8; border-left: 1px solid #cbe6d8; background: #f5fcf7; content: ""; }
+body.petspot-theme .project-page .interview-quotes blockquote p { margin: 0; color: #123a35; font-size: 17px; font-weight: 550; line-height: 1.5; }
 body.petspot-theme .project-page .interview-quotes cite { color: #617e77; font: 10px/1.5 var(--mono); font-style: normal; }
+body.petspot-theme .project-page .case-highlight { position: relative; width: min(100%, 720px); margin: 22px 0 28px; padding: 20px 24px 22px; border: 1px solid #cbe6d8; border-radius: 18px 18px 18px 5px; background: radial-gradient(circle at 100% 0%, #dff5e9 0, transparent 35%), linear-gradient(135deg, #f5fcf7, #fff8f3); box-shadow: 0 16px 34px -25px #104f4966; }
+body.petspot-theme .project-page .case-highlight::after { position: absolute; bottom: -8px; left: 25px; width: 15px; height: 15px; transform: rotate(-45deg); border-bottom: 1px solid #cbe6d8; border-left: 1px solid #cbe6d8; background: #f5fcf7; content: ""; }
+body.petspot-theme .project-page .case-highlight-label { display: block; margin-bottom: 7px; color: #0f766e; font: 500 10px/1.5 var(--mono); letter-spacing: .1em; text-transform: uppercase; }
+body.petspot-theme .project-page .case-highlight > p { max-width: 58ch; margin: 0; color: #104f49; font-size: clamp(18px, 2.2vw, 23px); font-weight: 650; line-height: 1.4; }
+body.petspot-theme .project-page .case-highlight-stats { max-width: 660px; }
+body.petspot-theme .project-page .case-highlight-metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+body.petspot-theme .project-page .case-highlight-metrics > div { display: grid; gap: 3px; }
+body.petspot-theme .project-page .case-highlight-metrics strong { color: #104f49; font: 700 clamp(26px, 3vw, 34px)/1.1 "Space Grotesk Variable", sans-serif; }
+body.petspot-theme .project-page .case-highlight-stats .case-highlight-metrics > div:last-child strong { color: #a85e57; }
+body.petspot-theme .project-page .case-highlight-metrics span { color: #617e77; font-size: 12px; line-height: 1.4; }
 body.petspot-theme .project-page .user-test-video { margin: 16px 0; font-size: 13px; }
 body.petspot-theme .project-page .user-test-video a { color: #0f6b60; text-decoration: underline; text-decoration-color: #9ec8bb; text-underline-offset: 3px; }
 body.petspot-theme .project-page .user-test-table-wrap { width: 100%; margin: 20px 0 30px; }
@@ -346,11 +383,14 @@ body.petspot-theme .project-page .test-bar-compact-cell { display: grid; gap: 4p
 body.petspot-theme .project-page .test-bar-compact-cell strong { color: #386b61; font: 8px/1 var(--mono); text-align: center; }
 body.petspot-theme .project-page .test-bar-compact-cell .test-bar-track { height: 5px; }
 body.petspot-theme .project-page .test-bar-row strong { color: #123a35; text-align: right; white-space: nowrap; font: 10px/1.3 var(--mono); }
-body.petspot-theme .project-page .test-grouped-chart { display: block; width: 100%; height: auto; overflow: visible; }
+body.petspot-theme .project-page .test-grouped-chart-scroll { width: 100%; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-color: #b8d4c7 #eef6f1; }
+body.petspot-theme .project-page .test-grouped-chart { display: block; width: 100%; min-width: 0; max-width: none; height: auto; overflow: visible; }
+body.petspot-theme .project-page .test-task-axis-labels { display: grid; gap: 0; padding: 7px 0 2px; color: #386b61; }
+body.petspot-theme .project-page .test-task-axis-labels span { display: block; min-width: 0; padding-inline: 2px; font: 8px/1.25 Arial, sans-serif; text-align: center; white-space: normal; overflow-wrap: anywhere; }
+body.petspot-theme .project-page .test-task-axis-labels small { display: block; margin-top: 2px; color: #b33b32; font-size: 8px; font-weight: 700; }
 body.petspot-theme .project-page .test-grouped-chart .test-svg-gridline { stroke: #e3eee8; stroke-width: 1; }
 body.petspot-theme .project-page .test-grouped-chart .test-svg-tick { fill: #78918a; font: 8px var(--mono); }
 body.petspot-theme .project-page .test-grouped-chart .test-svg-legend { fill: #386b61; font: 9px var(--mono); }
-body.petspot-theme .project-page .test-grouped-chart .test-svg-task { fill: #386b61; font: 8px var(--sans); }
 body.petspot-theme .project-page .test-grouped-chart .test-svg-value { fill: #123a35; font: 7px var(--mono); }
 body.petspot-theme .project-page .test-pie-layout { display: flex; min-height: 145px; align-items: center; justify-content: center; gap: 18px; }
 body.petspot-theme .project-page .test-pie { width: 116px; flex: 0 0 116px; transform: rotate(-90deg); }
@@ -363,11 +403,12 @@ body.petspot-theme .project-page .petspot-app-concept { margin-top: 40px; paddin
 body.petspot-theme .project-page .petspot-app-concept-heading { max-width: 66ch; margin-bottom: 22px; }
 body.petspot-theme .project-page .petspot-app-concept-heading h3 { margin: 0 0 9px; color: #123a35; font-size: 22px; line-height: 1.25; }
 body.petspot-theme .project-page .petspot-app-concept-heading p { margin: 0; color: #617e77; font-size: 13px; line-height: 1.7; }
-body.petspot-theme .project-page .petspot-app-concept-layout { display: grid; grid-template-columns: minmax(0, min(420px, 37vh)) minmax(0, 1fr); align-items: start; gap: 28px; }
-body.petspot-theme .project-page .petspot-app-preview { position: relative; width: 100%; aspect-ratio: 555 / 1200; }
+body.petspot-theme .project-page .petspot-app-concept-layout { display: grid; grid-template-columns: minmax(0, min(390px, 37vh)) minmax(0, 1fr); align-items: start; gap: 28px; }
+body.petspot-theme .project-page .petspot-app-preview { position: relative; width: 100%; aspect-ratio: 390 / 844; }
 body.petspot-theme .project-page .petspot-app-device,
 body.petspot-theme .project-page .petspot-app-device * { box-sizing: border-box; }
-body.petspot-theme .project-page .petspot-app-device { position: absolute; top: 0; left: 0; display: flex; width: 125%; aspect-ratio: 555 / 1200; transform: scale(.8); transform-origin: top left; flex-direction: column; overflow: hidden; border-radius: 28px; background: #f7fbf8; color: #123a35; box-shadow: 0 14px 35px #123a3518, inset 0 0 0 1px #dcebe3; font-family: "Inter Variable", sans-serif; }
+body.petspot-theme .project-page .petspot-app-device { position: absolute; top: 0; left: 0; width: 100%; aspect-ratio: 390 / 844; overflow: hidden; border-radius: 22px; background: #f7fbf8; color: #123a35; box-shadow: 0 14px 35px #123a3518, inset 0 0 0 1px #dcebe3; font-family: "Inter Variable", sans-serif; }
+body.petspot-theme .project-page .petspot-app-screen-frame { position: absolute; top: 0; left: 0; display: flex; width: 390px; height: 844px; transform: scale(var(--petspot-screen-scale, 1)); transform-origin: top left; flex-direction: column; overflow: hidden; }
 body.petspot-theme .project-page .petspot-app-statusbar { display: flex; height: 28px; flex: 0 0 28px; align-items: center; justify-content: space-between; padding: 0 18px; color: #123a35; font-size: 12px; font-weight: 700; }
 body.petspot-theme .project-page .petspot-app-topbar { display: flex; height: 38px; flex: 0 0 38px; align-items: center; justify-content: space-between; padding: 0 14px; }
 body.petspot-theme .project-page .petspot-app-topbar > button { display: flex; align-items: center; gap: 6px; padding: 0; border: 0; background: none; color: #123a35; font-size: 21.6px; font-weight: 750; cursor: pointer; }
@@ -382,7 +423,7 @@ body.petspot-theme .project-page .petspot-app-card-heading small,
 body.petspot-theme .project-page .petspot-app-guide-card small,
 body.petspot-theme .project-page .petspot-app-note-label { margin: 0; color: #78918a; font: 500 9.6px/1.4 var(--mono); letter-spacing: .09em; }
 body.petspot-theme .project-page .petspot-app-page-title h4 { margin: 2px 0 0; color: #123a35; font-size: 21px; line-height: 1.2; }
-body.petspot-theme .project-page .petspot-app-pages { min-height: 0; flex: 1; margin-bottom: 86px; overflow: hidden; }
+body.petspot-theme .project-page .petspot-app-pages { min-height: 0; flex: 1; margin-bottom: 103px; overflow: hidden; }
 body.petspot-theme .project-page .petspot-app-screen { height: 100%; overflow: hidden; padding: 0 12px 14px; }
 body.petspot-theme .project-page .petspot-app-screen[hidden],
 body.petspot-theme .project-page .petspot-app-cleaner-panel[hidden],
@@ -412,6 +453,31 @@ body.petspot-theme .project-page .petspot-app-levels > div { display: grid; grid
 body.petspot-theme .project-page .petspot-app-levels strong { color: #123a35; font-size: 12px; }
 body.petspot-theme .project-page .petspot-app-levels i { grid-column: 1 / -1; height: 4px; overflow: hidden; border-radius: 4px; background: #e5eee9; }
 body.petspot-theme .project-page .petspot-app-levels i b { display: block; height: 100%; border-radius: inherit; background: #24b987; }
+body.petspot-theme .project-page .petspot-app-home-robot { display: grid; grid-template-columns: 86px minmax(0, 1fr); align-items: center; gap: 10px; padding: 10px; background: linear-gradient(120deg, #e7f7ee, #f5fbf7); }
+body.petspot-theme .project-page .petspot-app-home-robot-art { position: relative; display: grid; min-height: 92px; place-items: center; overflow: hidden; border-radius: 10px; background: #d8f1e3; }
+body.petspot-theme .project-page .petspot-app-home-robot-mark { position: absolute; top: 25px; z-index: 1; display: grid; width: 58px; height: 39px; place-items: center; border: 3px solid #fff; border-radius: 50%; background: #0d5b50; box-shadow: 0 3px 8px #123a3522; }
+body.petspot-theme .project-page .petspot-app-home-robot-mark i { width: 12px; height: 12px; border: 3px solid #a8e9c4; border-radius: 50%; background: #37cf94; }
+body.petspot-theme .project-page .petspot-app-home-dock { position: absolute; bottom: 17px; width: 70px; height: 13px; border-radius: 50%; background: #83d7ae; box-shadow: 0 5px 0 #b7e8cd; }
+body.petspot-theme .project-page .petspot-app-home-robot-info { display: grid; min-width: 0; gap: 5px; }
+body.petspot-theme .project-page .petspot-app-home-robot-info > small { color: #617e77; font-size: 9.6px; line-height: 1.35; }
+body.petspot-theme .project-page .petspot-app-home-robot-info > strong { color: #123a35; font-size: 15.6px; line-height: 1.2; }
+body.petspot-theme .project-page .petspot-app-home-battery { color: #78918a; font-size: 9.6px; line-height: 1.35; }
+body.petspot-theme .project-page .petspot-app-home-battery-track { display: block; height: 6px; overflow: hidden; border-radius: 99px; background: #fff; }
+body.petspot-theme .project-page .petspot-app-home-battery-track i { display: block; width: 86%; height: 100%; border-radius: inherit; background: #36c891; }
+body.petspot-theme .project-page .petspot-app-home-actions { display: flex; gap: 7px; margin-top: 2px; }
+body.petspot-theme .project-page .petspot-app-home-actions .petspot-app-primary { min-height: 30px; flex: 1; margin: 0; padding: 5px 8px; font-size: 9.6px; }
+body.petspot-theme .project-page .petspot-app-home-edit { min-height: 30px; padding: 5px 9px; border: 1px solid #dcebe3; border-radius: 9px; background: #fff; color: #0f6b60; font-size: 9.6px; font-weight: 650; }
+body.petspot-theme .project-page .petspot-app-home-base { margin-bottom: 9px; padding: 11px; border: 1px solid #e2eee7; border-radius: 13px; background: #fff; box-shadow: 0 4px 12px #123a3509; }
+body.petspot-theme .project-page .petspot-app-home-base-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+body.petspot-theme .project-page .petspot-app-home-base-heading h5 { margin: 0; color: #123a35; font-size: 15.6px; }
+body.petspot-theme .project-page .petspot-app-home-base-heading > span { padding: 5px 8px; border-radius: 99px; background: #fff3d8; color: #a46a00; font-size: 8.4px; font-weight: 650; white-space: nowrap; }
+body.petspot-theme .project-page .petspot-app-home-supplies { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
+body.petspot-theme .project-page .petspot-app-home-supply { display: grid; justify-items: center; gap: 3px; min-width: 0; text-align: center; }
+body.petspot-theme .project-page .petspot-app-home-ring { position: relative; display: grid; width: 57px; height: 57px; place-items: center; border-radius: 50%; background: conic-gradient(var(--ring-color) 0 var(--ring-progress), #e7f0eb var(--ring-progress) 100%); }
+body.petspot-theme .project-page .petspot-app-home-ring::before { position: absolute; inset: 5px; border-radius: 50%; background: #fff; content: ""; }
+body.petspot-theme .project-page .petspot-app-home-ring svg { position: relative; z-index: 1; width: 20px; height: 20px; fill: none; stroke: var(--ring-color); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+body.petspot-theme .project-page .petspot-app-home-supply > strong { color: #123a35; font-size: 13.2px; line-height: 1.1; }
+body.petspot-theme .project-page .petspot-app-home-supply > small { color: #78918a; font-size: 9.6px; line-height: 1.2; }
 body.petspot-theme .project-page .petspot-app-primary { display: flex; width: 100%; min-height: 40px; align-items: center; justify-content: center; gap: 8px; margin-top: 8px; padding: 8px 12px; border: 0; border-radius: 10px; background: #0d5b50; color: white; font-size: 14.4px; font-weight: 650; transition: background .18s, transform .18s; }
 body.petspot-theme .project-page .petspot-app-primary:hover { transform: translateY(-1px); background: #0f766e; }
 body.petspot-theme .project-page .petspot-app-primary:disabled { opacity: .5; cursor: not-allowed; transform: none; }
@@ -499,14 +565,18 @@ body.petspot-theme .project-page .petspot-app-order { display: grid; align-conte
 body.petspot-theme .project-page .petspot-app-order-check { display: grid; width: 48px; height: 48px; place-items: center; border-radius: 50%; background: #dbf3e7; color: #0f766e; font-size: 23px; }
 body.petspot-theme .project-page .petspot-app-order h5 { margin: 0; color: #123a35; font-size: 19.2px; }
 body.petspot-theme .project-page .petspot-app-order > p:not(.petspot-app-section-label) { margin: 0; color: #617e77; font-size: 10.8px; }
-body.petspot-theme .project-page .petspot-app-bottom-nav { position: absolute; z-index: 3; right: 0; bottom: 18px; left: 0; display: flex; height: 68px; min-height: 68px; align-items: center; justify-content: space-around; border-top: 1px solid #dcebe3; background: #fff; }
-body.petspot-theme .project-page .petspot-app-bottom-nav button { display: grid; min-width: 46px; justify-items: center; gap: 3px; padding: 5px 2px; border: 0; background: transparent; color: #78918a; font-size: 10.8px; }
-body.petspot-theme .project-page .petspot-app-bottom-nav button span { font-size: 20.4px; line-height: 1; }
+body.petspot-theme .project-page .petspot-app-bottom-nav { position: absolute; z-index: 4; right: 0; bottom: 16px; left: 0; display: flex; height: 87px; min-height: 87px; align-items: stretch; justify-content: space-around; border-top: 1px solid #dcebe3; background: #fbfefc; }
+body.petspot-theme .project-page .petspot-app-bottom-nav button { position: relative; display: grid; min-width: 0; min-height: 100%; flex: 1 1 0; align-content: center; justify-items: center; gap: 3px; padding: 0; border: 0; background: transparent; color: #8aa39a; font-size: 11px; line-height: 1.2; touch-action: manipulation; }
+body.petspot-theme .project-page .petspot-app-bottom-nav button.is-clean-tab { height: calc(100% + 14px); margin-top: -14px; }
+body.petspot-theme .project-page .petspot-app-bottom-nav button svg { display: block; width: 24px; height: 24px; overflow: visible; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+body.petspot-theme .project-page .petspot-app-bottom-nav button span { display: block; pointer-events: none; }
 body.petspot-theme .project-page .petspot-app-bottom-nav button[aria-pressed="true"] { color: #0f6b60; font-weight: 700; }
-body.petspot-theme .project-page .petspot-app-bottom-nav button.is-clean-tab { width: 35px; min-width: 35px; height: 35px; margin-top: -14px; border: 3px solid #f7fbf8; border-radius: 50%; background: #24b987; color: #fff; }
-body.petspot-theme .project-page .petspot-app-bottom-nav button.is-clean-tab span { font-size: 20px; }
-body.petspot-theme .project-page .petspot-app-home-indicator { position: absolute; z-index: 3; right: 0; bottom: 0; left: 0; display: grid; height: 18px; place-items: center; background: #fff; }
-body.petspot-theme .project-page .petspot-app-home-indicator i { display: block; width: 86px; height: 4px; border-radius: 4px; background: #123a35; }
+body.petspot-theme .project-page .petspot-app-bottom-nav button.is-clean-tab { width: auto; min-width: 0; height: auto; margin: 0; border: 0; border-radius: 0; background: transparent; color: #0f6b60; }
+body.petspot-theme .project-page .petspot-app-bottom-nav button.is-clean-tab svg { width: 53px; height: 53px; margin-top: -14px; padding: 14px; border: 4px solid #fff; border-radius: 50%; background: #40cf97; color: #fff; filter: drop-shadow(0 3px 6px #123a3520); }
+body.petspot-theme .project-page .petspot-app-bottom-nav button.is-clean-tab[aria-pressed="true"] { color: #123a35; font-weight: 750; }
+body.petspot-theme .project-page .petspot-app-bottom-nav button.is-clean-tab span { margin-top: -2px; font-size: 11px; font-weight: 750; text-transform: uppercase; }
+body.petspot-theme .project-page .petspot-app-home-indicator { position: absolute; z-index: 5; right: 0; bottom: 5px; left: 0; display: flex; justify-content: center; }
+body.petspot-theme .project-page .petspot-app-home-indicator i { display: block; width: 133px; height: 6px; border-radius: 7px; background: #123a35; }
 body.petspot-theme .project-page .petspot-app-toast { position: absolute; z-index: 5; right: 12px; bottom: 94px; left: 12px; padding: 10px; border-radius: 9px; background: #123a35; color: #fff; font-size: 10.8px; text-align: center; box-shadow: 0 3px 12px #123a3530; }
 body.petspot-theme .project-page .petspot-app-toast[hidden] { display: none !important; }
 body.petspot-theme .project-page .petspot-app-concept-notes { max-width: 38ch; padding-top: 14px; }
@@ -516,9 +586,6 @@ body.petspot-theme .project-page .petspot-app-concept-notes p,
 body.petspot-theme .project-page .petspot-app-concept-notes li { color: #617e77; font-size: 12px; line-height: 1.7; }
 body.petspot-theme .project-page .petspot-app-concept-notes ul { display: grid; gap: 7px; margin: 14px 0 0; padding-left: 18px; }
 body.petspot-theme .project-page .user-test-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin-top: 18px; }
-body.petspot-theme .project-page .user-test-prototype-photo { max-width: 680px; margin: 18px 0 26px; }
-body.petspot-theme .project-page .user-test-prototype-photo img { display: block; width: 100%; max-height: 460px; object-fit: cover; border: 1px solid #dcebe3; border-radius: 12px; }
-body.petspot-theme .project-page .user-test-prototype-photo figcaption { margin-top: 8px; color: #617e77; font-size: 12px; line-height: 1.5; }
 body.petspot-theme .project-page .user-test-card { padding: 17px; border: 1px solid #dcebe3; border-radius: 12px; background: #fbfefc; }
 body.petspot-theme .project-page .user-test-card h3 { margin-bottom: 10px; color: #123a35; font-size: 17px; line-height: 1.35; }
 body.petspot-theme .project-page .user-test-card .user-test-participants { color: #386b61; font-size: 11px; line-height: 1.55; }
@@ -536,19 +603,22 @@ body.petspot-theme .project-page .references-appendix > h2 { margin: 0 0 8px; co
 body.petspot-theme .project-page .references-appendix > p { max-width: 72ch; margin: 0 0 22px; color: #617e77; font-size: 13px; line-height: 1.65; }
 body.petspot-theme .project-page .references-appendix-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: stretch; gap: 12px; }
 body.petspot-theme .project-page .references-appendix-group { height: clamp(350px, 48vh, 470px); min-width: 0; padding: 16px; overflow-y: auto; overscroll-behavior: contain; scrollbar-color: #b8d4c7 #eef6f1; border: 1px solid #dcebe3; border-radius: 12px; background: #fbfefc; }
-body.petspot-theme .project-page .references-appendix-group h3 { position: sticky; top: -16px; margin: -16px -16px 12px; padding: 16px 16px 10px; border-bottom: 1px solid #e4eee8; background: #fbfefc; color: #123a35; font-size: 16px; line-height: 1.35; }
-body.petspot-theme .project-page .references-appendix-group ul { display: grid; gap: 13px; margin: 0; padding-left: 18px; }
-body.petspot-theme .project-page .references-appendix-group li { color: #617e77; font-size: 12px; line-height: 1.55; }
-body.petspot-theme .project-page .references-appendix-group a { color: #0f6b60; text-decoration: underline; text-decoration-color: #9ec8bb; text-underline-offset: 3px; overflow-wrap: anywhere; }
-body.petspot-theme .project-page .references-appendix-group li p { margin: 3px 0 0; color: #617e77; font-size: 11px; line-height: 1.5; }
+body.petspot-theme .project-page .references-appendix-group h3 { margin: 0 0 14px; padding-bottom: 11px; border-bottom: 1px solid #e4eee8; color: #123a35; font-size: 16px; line-height: 1.45; }
+body.petspot-theme .project-page .references-appendix-group ul { display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; }
+body.petspot-theme .project-page .references-appendix-group li { display: block; min-width: 0; padding-bottom: 12px; border-bottom: 1px solid #e8f0eb; color: #617e77; font-size: 13px; line-height: 1.65; }
+body.petspot-theme .project-page .references-appendix-group a { display: block; color: #0f6b60; line-height: 1.6; text-decoration: underline; text-decoration-color: #9ec8bb; text-underline-offset: 3px; overflow-wrap: anywhere; }
+body.petspot-theme .project-page .references-appendix-group li p { display: block; margin: 5px 0 0; color: #617e77; font-size: 12px; line-height: 1.6; }
 body.petspot-theme .project-page .concept-phase { margin-top: 36px; }
 body.petspot-theme .project-page .concept-phase > h3 { margin-bottom: 15px; color: #123a35; font-size: 22px; line-height: 1.25; letter-spacing: -.025em; }
-body.petspot-theme .project-page .higher-fidelity-prototype { margin-top: 44px; padding-top: 28px; border-top: 1px solid #dcebe3; }
-body.petspot-theme .project-page .higher-fidelity-intro { margin-bottom: 18px; }
+body.petspot-theme .project-page .experience-prototyping { margin-top: 44px; padding-top: 28px; border-top: 1px solid #dcebe3; }
+body.petspot-theme .project-page .mid-fidelity-intro { margin-bottom: 18px; }
 body.petspot-theme .project-page .final-design-3d { margin-top: 34px; padding-top: 24px; border-top: 1px solid #dcebe3; }
 body.petspot-theme .project-page .final-design-3d-intro { margin-bottom: 18px; }
-body.petspot-theme .project-page .concept-grid { display: grid; gap: 16px; }
+body.petspot-theme .project-page .concept-grid { display: grid; grid-template-columns: 1fr; align-items: start; gap: 18px; }
+body.petspot-theme .project-page .concept-grid .concept-card { grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); align-items: start; gap: 22px; padding: 16px; }
+body.petspot-theme .project-page .concept-grid .concept-carousel-slides { height: 300px; }
 body.petspot-theme .project-page .concept-card { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 20px; padding: 16px; border: 1px solid #dcebe3; border-radius: 12px; background: #fbfefc; }
+body.petspot-theme .project-page .printed-prototype-card { margin-top: 16px; }
 body.petspot-theme .project-page .concept-carousel { min-width: 0; }
 body.petspot-theme .project-page .concept-carousel-slides { position: relative; height: 330px; overflow: hidden; border: 1px solid #dcebe3; border-radius: 7px; background: #fff; }
 body.petspot-theme .project-page .concept-carousel-slides figure { position: absolute; inset: 0; height: 100%; margin: 0; }
@@ -558,6 +628,7 @@ body.petspot-theme .project-page .concept-carousel-slides img[data-direction="ne
 body.petspot-theme .project-page .concept-carousel-slides img[data-direction="previous"] { --concept-incoming-offset: -100%; --concept-outgoing-offset: 100%; }
 body.petspot-theme .project-page .concept-carousel-slides img { width: 100%; height: 100%; border: 0; border-radius: 0; background: transparent; color: transparent; font-size: 0; object-fit: contain; }
 body.petspot-theme .project-page .concept-carousel-controls { display: flex; align-items: center; justify-content: center; gap: 14px; margin-top: 10px; color: #386b61; font: 500 13px/1.4 var(--mono); }
+body.petspot-theme .project-page .concept-carousel-controls-empty { min-height: 34px; visibility: hidden; }
 body.petspot-theme .project-page .concept-carousel-controls button { display: flex; align-items: center; justify-content: center; width: 34px; height: 34px; padding: 0; border: 1px solid #cbe1d5; border-radius: 50%; background: #f1f8f4; color: #0f6b60; cursor: pointer; transition: background .18s, border-color .18s; }
 body.petspot-theme .project-page .concept-carousel-controls button svg { display: block; width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 body.petspot-theme .project-page .concept-carousel-controls button:hover { border-color: #0f766e; background: #e2f3ea; }
@@ -583,22 +654,81 @@ body.petspot-theme .project-page .product-findings li { display: grid; gap: 3px;
 body.petspot-theme .project-page .product-findings li span { color: #617e77; font-weight: 400; }
 body.petspot-theme .project-page .case-section .case-intro-prompt { max-width: none; margin-bottom: 12px; font-size: clamp(22px, 3vw, 30px); font-weight: 650; line-height: 1.25; }
 body.petspot-theme .project-page .case-section .case-intro-question { max-width: 760px; margin-bottom: 18px; color: #ff7868; font-size: clamp(30px, 4vw, 46px); font-weight: 750; line-height: 1.12; }
+body.petspot-theme .project-page .petspot-intro-story { position: relative; display: grid; gap: 24px; max-width: 760px; }
+body.petspot-theme .project-page .petspot-intro-context { max-width: 62ch; margin: 0; padding: 0 0 0 18px; border-left: 3px solid #9ec8bb; color: #386b61; }
+body.petspot-theme .project-page .petspot-intro-question-card { position: relative; padding: clamp(22px, 4vw, 34px); overflow: hidden; border: 1px solid #cbe6d8; border-radius: 18px; background: radial-gradient(circle at 100% 0%, #dff5e9 0, transparent 34%), linear-gradient(135deg, #f5fcf7, #fff8f3); box-shadow: 0 16px 34px -25px #104f4966; transition: transform 220ms ease, box-shadow 220ms ease; }
+body.petspot-theme .project-page .petspot-intro-question-card:hover { transform: translateY(-3px); box-shadow: 0 20px 38px -23px #104f4980; }
+body.petspot-theme .project-page .petspot-intro-question-card .case-intro-prompt { position: relative; z-index: 1; margin: 0 0 12px; color: #386b61; font-size: 13px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+body.petspot-theme .project-page .petspot-intro-question-card .case-intro-question { position: relative; z-index: 1; max-width: 650px; margin: 0; color: #104f49; font-size: clamp(25px, 3.6vw, 38px); }
+body.petspot-reveal-ready .project-page .case-section.is-visible .petspot-intro-question-card { animation: petspot-intro-rise 700ms cubic-bezier(.2,.75,.25,1) both; }
+@keyframes petspot-intro-rise { from { opacity: 0; transform: translateY(16px) scale(.985); } to { opacity: 1; transform: translateY(0) scale(1); } }
+body.petspot-theme .project-page .project-hero-visuals { display: grid; grid-template-columns: minmax(0, .72fr) minmax(0, 1fr); align-items: center; gap: 26px; min-width: 0; width: 100%; max-width: 540px; justify-self: center; }
+body.petspot-theme .project-page .project-hero-app { min-width: 0; margin: 0; }
+body.petspot-theme .project-page .project-hero-visuals > .project-hero-app > .cover-page-image { justify-self: stretch; width: auto; max-width: 380px; height: auto; margin: 0; padding: 12px 10px; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 9px; overflow: hidden; transform: none; border: 1px solid #286c61; border-radius: 34px; background: #123a35; box-shadow: 0 22px 44px -22px #123a3580; }
+body.petspot-theme .project-page .project-hero-app figcaption,
+body.petspot-theme .project-page .project-hero-robot figcaption { padding: 8px 0; color: #617e77; font-size: 11px; line-height: 1.4; text-align: center; }
+body.petspot-theme .project-page .project-hero-robot { min-width: 0; margin: 0; overflow: hidden; }
+body.petspot-theme .project-page .project-hero-robot img { display: block; width: 100%; aspect-ratio: 1 / 1; object-fit: cover; border-radius: 12px; }
+body.petspot-theme .project-page .project-hero-app { animation: petspot-hero-float 7.2s ease-in-out infinite; }
+body.petspot-theme .project-page .project-hero-robot { animation: petspot-hero-float 8.6s ease-in-out -3.1s infinite; }
+@keyframes petspot-hero-float {
+  0%, 100% { transform: translate(0, 0) rotate(0); }
+  18% { transform: translate(3px, -5px) rotate(1deg); }
+  43% { transform: translate(7px, -13px) rotate(.2deg); }
+  68% { transform: translate(-2px, -9px) rotate(-1deg); }
+  86% { transform: translate(-5px, -3px) rotate(-.4deg); }
+}
+body.petspot-theme .project-page .experience-prototyping-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 14px; }
+body.petspot-theme .project-page .experience-prototype-photo { min-width: 0; margin: 0; }
+body.petspot-theme .project-page .experience-prototype-photo img { display: block; width: 100%; height: 300px; object-fit: cover; border: 1px solid #dcebe3; border-radius: 12px; }
+body.petspot-theme .project-page .experience-prototype-photo figcaption { margin-top: 8px; color: #617e77; font-size: 12px; line-height: 1.5; }
+body.petspot-theme .project-page .experience-mid-fidelity { min-width: 0; }
+body.petspot-theme .project-page .experience-mid-fidelity > h4 { margin: 0 0 9px; color: #123a35; font-size: 17px; line-height: 1.35; }
+body.petspot-theme .project-page .experience-mid-fidelity .concept-card { grid-template-columns: 1fr; gap: 12px; padding: 12px; }
+body.petspot-theme .project-page .experience-mid-fidelity .concept-carousel-slides { height: 260px; }
+body.petspot-theme .project-page .user-test-intro-layout { width: 100%; margin: 14px 0 24px; }
+body.petspot-theme .project-page .user-test-intro-layout > p { max-width: 62ch; margin: 0; text-align: left; line-height: 1.75; }
+body.petspot-theme .project-page .user-test-overview-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(140px, 180px); align-items: center; gap: 28px; width: min(100%, 780px); margin: 16px 0 24px; }
+body.petspot-theme .project-page .user-test-overview-layout .case-highlight { width: min(100%, 420px); margin: 0; justify-self: center; }
+body.petspot-theme .project-page .user-test-overview-layout .case-highlight::after { display: none; }
+body.petspot-theme .project-page .user-test-overview-layout .case-highlight-metrics { grid-template-columns: 1fr; gap: 14px; }
+body.petspot-theme .project-page .user-test-app-phone { width: min(180px, 100%); margin: 0; }
+body.petspot-theme .project-page .user-test-overview-layout .user-test-app-phone { justify-self: end; }
+body.petspot-theme .project-page .user-test-app-phone .phone-mockup { display: flex; flex-direction: column; align-items: center; gap: 9px; width: 100%; padding: 12px 10px; overflow: hidden; border: 1px solid #286c61; border-radius: 34px; background: #123a35; box-shadow: 0 22px 44px -22px #123a3580; }
+body.petspot-theme .project-page .user-test-app-phone .phone-screen img { display: block; width: 100%; height: auto; max-height: none; object-fit: contain; }
+body.petspot-theme .project-page .user-test-app-phone figcaption { margin-top: 9px; color: #617e77; font-size: 12px; line-height: 1.5; text-align: center; }
 @media (max-width: 760px) {
+  body.petspot-theme .project-page .research-data-grid { grid-template-columns: 1fr; }
+  body.petspot-theme .project-page .experience-prototyping-grid { grid-template-columns: 1fr; }
+  body.petspot-theme .project-page .experience-prototype-photo img { height: auto; max-height: 380px; object-fit: cover; }
   body.petspot-theme .project-page .case-study-layout { grid-template-columns: 1fr; gap: 10px; }
-  body.petspot-theme .project-page .case-nav { position: static; flex-direction: row; flex-wrap: wrap; gap: 8px 16px; margin: 0 0 18px; padding-block: 14px; border-bottom: 1px solid #dcebe3; }
+  body.petspot-theme .project-page .case-nav { position: static; width: 100%; align-items: flex-start; flex-direction: column; gap: 8px; margin: 0 0 18px; padding-block: 14px; border-bottom: 1px solid #dcebe3; text-align: left; }
+  body.petspot-theme .project-page .case-nav-group { width: 100%; text-align: left; }
   body.petspot-theme .project-page .case-nav a { font-size: 12px; }
   body.petspot-theme .project-page .case-section { padding-block: 28px 36px; }
+  body.petspot-theme .project-page .concept-grid { grid-template-columns: 1fr; }
   body.petspot-theme .project-page .references-appendix-grid { grid-template-columns: 1fr; }
   body.petspot-theme .project-page .concept-card { grid-template-columns: 1fr; gap: 14px; }
   body.petspot-theme .project-page .concept-carousel-slides { height: 300px; }
   body.petspot-theme .project-page .petspot-app-concept-layout { grid-template-columns: 1fr; gap: 18px; }
-  body.petspot-theme .project-page .petspot-app-preview { width: min(420px, 37vh); justify-self: center; }
+  body.petspot-theme .project-page .petspot-app-preview { width: min(390px, 37vh, 100%); justify-self: center; }
   body.petspot-theme .project-page .petspot-app-concept-notes { max-width: 48ch; padding-top: 0; }
   body.petspot-theme .project-page .test-chart-grid { grid-template-columns: 1fr; }
+  body.petspot-theme .project-page .test-grouped-chart,
+  body.petspot-theme .project-page .test-task-axis-labels { min-width: 640px; }
+}
+@media (max-width: 520px) {
+  body.petspot-theme .project-page .user-test-overview-layout { grid-template-columns: 1fr; }
+  body.petspot-theme .project-page .user-test-app-phone { width: min(180px, 100%); margin: 0 auto; justify-self: center; }
 }
 @media (prefers-reduced-motion: reduce) {
   body.petspot-reveal-ready .project-page .case-section { opacity: 1; transform: none; }
   body.petspot-theme .project-page .concept-carousel-slides img.is-entering { animation: none; }
+  body.petspot-theme .project-page .case-nav-subitems { transition: none; }
+  body.petspot-reveal-ready .project-page .case-section.is-visible .petspot-intro-question-card { animation: none; }
+  body.petspot-theme .project-page .petspot-intro-question-card { transition: none; }
+  body.petspot-theme .project-page .project-hero-app,
+  body.petspot-theme .project-page .project-hero-robot { animation: none; }
 }
 .sample-note { color: var(--accent); font: 500 12px var(--mono); }
 .site-footer { border-top: 1px solid var(--line); background: #fffdfa; }
